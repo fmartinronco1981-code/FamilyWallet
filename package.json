@@ -1,0 +1,14 @@
+{
+  "name": "family-wallet-mongo",
+  "version": "1.0.0",
+  "description": "Cartera documental familiar conectada a MongoDB Atlas",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.4.0"
+  }
+}
