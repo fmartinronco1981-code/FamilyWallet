@@ -88,8 +88,8 @@
     <p id="pinError" class="text-xs text-rose-400 mt-4 h-4"></p>
   </div>
 
-  <!-- CABECERA STICKY HASTA CATEGORÍAS -->
-  <header id="mainHeader" class="sticky top-0 z-30 bg-slate-900 border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2.5 shadow-lg">
+  <!-- CABECERA FIJA ARRIBA HASTA CATEGORÍAS -->
+  <header id="mainHeader" class="fixed top-0 left-0 right-0 z-40 bg-slate-900 border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2.5 shadow-lg">
     <div class="max-w-2xl mx-auto min-w-0">
       <div class="flex items-center justify-between gap-1.5 mb-2 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
@@ -145,7 +145,7 @@
   </header>
 
   <!-- BARRA MODO PACK COMPARTIR -->
-  <div id="packBar" class="hidden sticky top-0 z-20 bg-indigo-600 text-white px-4 py-2.5 shadow-lg">
+  <div id="packBar" class="hidden fixed top-44 left-0 right-0 z-30 bg-indigo-600 text-white px-4 py-2.5 shadow-lg">
     <div class="max-w-2xl mx-auto flex items-center justify-between">
       <div class="text-xs font-medium">
         <span id="packCount" class="font-bold text-sm">0</span> seleccionados para compartir
@@ -162,7 +162,7 @@
   </div>
 
   <!-- LISTADO DE TARJETAS WALLET -->
-  <main id="walletMain" class="max-w-2xl mx-auto px-3 sm:px-4 pt-5 pb-10" style="touch-action: pan-y;">
+  <main id="walletMain" class="max-w-2xl mx-auto px-3 sm:px-4 pt-44 pb-10" style="touch-action: pan-y;">
     <div id="expiryBanner" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <i class="fa-solid fa-triangle-exclamation text-amber-400 text-base"></i>
@@ -190,7 +190,7 @@
   </button>
 
   <!-- MODAL AÑADIR / EDITAR DOCUMENTO -->
-  <div id="editorModal" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+  <div id="editorModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
         <div class="flex items-center justify-between pb-3 border-b border-slate-800">
@@ -319,7 +319,7 @@
   </div>
 
   <!-- MODAL VISOR DETALLE DE TARJETA -->
-  <div id="viewerModal" class="hidden fixed inset-0 z-40 bg-slate-950/90 backdrop-blur-md overflow-y-auto">
+  <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md overflow-y-auto">
     <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-xl rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
         <div id="viewerHeader" class="p-5 bg-gradient-to-r from-indigo-600 to-blue-700 text-white relative">
@@ -386,7 +386,7 @@
   </div>
 
   <!-- MODAL AJUSTES -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-5">
         <div class="flex items-center justify-between pb-3 border-b border-slate-800">
@@ -480,14 +480,6 @@
     };
 
     let enteredPin = '';
-
-    function syncPackBarOffset() {
-      const header = document.getElementById('mainHeader');
-      const packBar = document.getElementById('packBar');
-      if (header && packBar) {
-        packBar.style.top = `${header.offsetHeight}px`;
-      }
-    }
 
     function getApiUrl(path) {
       const base = (state.apiBase || '').trim().replace(/\/$/, '');
@@ -640,7 +632,6 @@
           document.getElementById('pinScreen').classList.add('hidden');
           enteredPin = '';
           updatePinDots();
-          syncPackBarOffset();
         } else {
           document.getElementById('pinError').textContent = 'PIN incorrecto';
           setTimeout(() => {
@@ -671,12 +662,36 @@
       document.getElementById('pinScreen').classList.remove('hidden');
     }
 
+    function getMemberAlertLevel(memberName) {
+      const docs = memberName === 'Todos'
+        ? state.documents
+        : state.documents.filter(d => d.member === memberName);
+      let hasExpired = false;
+      let hasWarning = false;
+      for (const doc of docs) {
+        const st = getExpiryStatus(doc.expiry, doc.category);
+        if (!st) continue;
+        if (st.level === 'expired') hasExpired = true;
+        else if (st.level === 'warning') hasWarning = true;
+      }
+      if (hasExpired) return 'expired';
+      if (hasWarning) return 'warning';
+      return null;
+    }
+
     function renderTabs() {
       const memberContainer = document.getElementById('memberTabs');
       const allMembers = ['Todos', ...state.members];
       memberContainer.innerHTML = allMembers.map(m => {
         const active = state.selectedMember === m;
-        return `<button onclick="selectMember('${escapeAttr(m)}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition ${active ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(m)}</button>`;
+        const alertLvl = getMemberAlertLevel(m);
+        const dotColor = alertLvl === 'expired'
+          ? 'bg-rose-400'
+          : (alertLvl === 'warning' ? 'bg-amber-300' : '');
+        const dotHtml = dotColor
+          ? `<span class="w-2 h-2 rounded-full ${dotColor} shrink-0 shadow-sm"></span>`
+          : '';
+        return `<button onclick="selectMember('${escapeAttr(m)}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition ${active ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(m)}${dotHtml}</button>`;
       }).join('');
 
       const catContainer = document.getElementById('categoryTabs');
@@ -687,19 +702,19 @@
           <i class="fa-solid ${c.icon}"></i> ${c.label}
         </button>`;
       }).join('');
-      syncPackBarOffset();
     }
 
     function selectMember(m) { state.selectedMember = m; renderTabs(); renderDocuments(); }
     function selectCategory(c) { state.selectedCategory = c; renderTabs(); renderDocuments(); }
 
-    function getExpiryStatus(expiryDateStr) {
+    function getExpiryStatus(expiryDateStr, category = '') {
       if (!expiryDateStr) return null;
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const exp = new Date(expiryDateStr);
       const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+      const warningThresholdDays = category === 'Pasaporte' ? 270 : 180;
       if (diffDays < 0) return { level: 'expired', label: 'Caducado', color: 'bg-rose-500 text-white' };
-      if (diffDays <= 180) return { level: 'warning', label: `Caduca en ${diffDays}d`, color: 'bg-amber-400 text-slate-950' };
+      if (diffDays <= warningThresholdDays) return { level: 'warning', label: `Caduca en ${diffDays}d`, color: 'bg-amber-400 text-slate-950' };
       return { level: 'ok', label: formatDateES(expiryDateStr), color: 'bg-black/25 text-white/90' };
     }
 
@@ -714,13 +729,13 @@
       document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
 
       const expiringDocs = state.documents.filter(d => {
-        const st = getExpiryStatus(d.expiry);
+        const st = getExpiryStatus(d.expiry, d.category);
         return st && (st.level === 'expired' || st.level === 'warning');
       });
       const banner = document.getElementById('expiryBanner');
       if (expiringDocs.length > 0) {
         banner.classList.remove('hidden');
-        document.getElementById('expiryBannerText').textContent = `${expiringDocs.length} documento(s) caducados o a menos de 6 meses de caducar.`;
+        document.getElementById('expiryBannerText').textContent = `${expiringDocs.length} documento(s) caducados o próximos a caducar (9m pasaporte / 6m resto).`;
         document.getElementById('expiryFilterBtn').textContent = state.expiringOnly ? 'Ver todos' : 'Revisar';
       } else {
         banner.classList.add('hidden');
@@ -731,7 +746,7 @@
         if (state.selectedMember !== 'Todos' && doc.member !== state.selectedMember) return false;
         if (state.selectedCategory !== 'Todas' && doc.category !== state.selectedCategory) return false;
         if (state.expiringOnly) {
-          const st = getExpiryStatus(doc.expiry);
+          const st = getExpiryStatus(doc.expiry, doc.category);
           if (!st || st.level === 'ok') return false;
         }
         if (q) {
@@ -755,7 +770,7 @@
 
       grid.innerHTML = filtered.map(doc => {
         const catObj = CATEGORIES.find(c => c.id === doc.category) || CATEGORIES[4];
-        const expStatus = getExpiryStatus(doc.expiry);
+        const expStatus = getExpiryStatus(doc.expiry, doc.category);
         const isSelected = state.selectedPackIds.has(doc.id);
         const maskClass = state.privacyMode ? 'masked-text' : '';
 
@@ -808,7 +823,6 @@
     function toggleMultiShareMode(forceState) {
       state.multiShareMode = typeof forceState === 'boolean' ? forceState : !state.multiShareMode;
       state.selectedPackIds.clear();
-      syncPackBarOffset();
       document.getElementById('packBar').classList.toggle('hidden', !state.multiShareMode);
       document.getElementById('packCount').textContent = '0';
       renderDocuments();
@@ -857,7 +871,7 @@
       if (doc.number) { numBox.classList.remove('hidden'); document.getElementById('viewerNumber').textContent = doc.number; }
       else { numBox.classList.add('hidden'); }
 
-      const expSt = getExpiryStatus(doc.expiry);
+      const expSt = getExpiryStatus(doc.expiry, doc.category);
       document.getElementById('viewerExpiry').textContent = expSt ? `${formatDateES(doc.expiry)} (${expSt.label})` : 'Sin caducidad';
 
       const callBtn = document.getElementById('viewerCallBtn');
@@ -926,6 +940,7 @@
       const id = state.currentViewingId;
       state.documents = state.documents.filter(d => d.id !== id);
       closeViewerModal();
+      renderTabs();
       renderDocuments();
       await deleteDocFromMongo(id);
       showToast('Documento eliminado');
@@ -1256,6 +1271,7 @@
       btn.disabled = false;
       btn.textContent = 'Guardar en MongoDB';
       closeEditorModal();
+      renderTabs();
       renderDocuments();
       showToast('Documento guardado');
     }
@@ -1357,7 +1373,6 @@
     function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function escapeAttr(str) { return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 
-    window.addEventListener('resize', syncPackBarOffset);
     renderTabs();
     renderDocuments();
     syncFromMongo(false);
