@@ -15,12 +15,15 @@
     html, body {
       max-width: 100%;
       overflow-x: hidden;
+      overflow-y: auto;
+      touch-action: pan-y;
     }
     body {
       background-color: var(--bg-app);
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overscroll-behavior-y: contain;
+      overscroll-behavior-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -29,7 +32,7 @@
     .masked-text { filter: blur(6px); user-select: none; }
   </style>
 </head>
-<body class="min-h-screen pb-24">
+<body class="min-h-screen pb-32">
 
   <!-- PANTALLA DE BLOQUEO PIN -->
   <div id="pinScreen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6">
@@ -63,8 +66,8 @@
     <p id="pinError" class="text-xs text-rose-400 mt-4 h-4"></p>
   </div>
 
-  <!-- CABECERA STICKY -->
-  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2 shadow-lg">
+  <!-- CABECERA -->
+  <header id="mainHeader" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2 shadow-lg">
     <div class="max-w-2xl mx-auto min-w-0">
       <div class="flex items-center justify-between gap-1.5 mb-2 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
@@ -112,15 +115,15 @@
       </div>
 
       <!-- FILTRO MIEMBROS -->
-      <div id="memberTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="memberTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" style="touch-action: pan-x pan-y;"></div>
 
       <!-- FILTRO CATEGORÍAS -->
-      <div id="categoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+      <div id="categoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1" style="touch-action: pan-x pan-y;"></div>
     </div>
   </header>
 
   <!-- BARRA MODO PACK COMPARTIR -->
-  <div id="packBar" class="hidden sticky top-[146px] z-20 bg-indigo-600 text-white px-4 py-2.5 shadow-lg">
+  <div id="packBar" class="hidden sticky top-0 z-20 bg-indigo-600 text-white px-4 py-2.5 shadow-lg">
     <div class="max-w-2xl mx-auto flex items-center justify-between">
       <div class="text-xs font-medium">
         <span id="packCount" class="font-bold text-sm">0</span> seleccionados para compartir
@@ -137,7 +140,7 @@
   </div>
 
   <!-- LISTADO DE TARJETAS WALLET -->
-  <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-4">
+  <main id="walletMain" class="max-w-2xl mx-auto px-3 sm:px-4 pt-4 pb-8" style="touch-action: pan-y;">
     <div id="expiryBanner" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <i class="fa-solid fa-triangle-exclamation text-amber-400 text-base"></i>
@@ -148,7 +151,7 @@
       </button>
     </div>
 
-    <div id="documentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+    <div id="documentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" style="touch-action: pan-y;"></div>
 
     <div id="emptyState" class="hidden text-center py-16 px-4">
       <div class="w-16 h-16 rounded-2xl bg-slate-800/80 mx-auto flex items-center justify-center text-slate-500 text-2xl mb-3">
@@ -449,6 +452,14 @@
 
     let enteredPin = '';
 
+    function syncPackBarOffset() {
+      const header = document.getElementById('mainHeader');
+      const packBar = document.getElementById('packBar');
+      if (header && packBar) {
+        packBar.style.top = `${header.offsetHeight}px`;
+      }
+    }
+
     function getApiUrl(path) {
       const base = state.apiBase.trim().replace(/\/$/, '');
       return `${base}${path}`;
@@ -528,6 +539,7 @@
           document.getElementById('pinScreen').classList.add('hidden');
           enteredPin = '';
           updatePinDots();
+          syncPackBarOffset();
         } else {
           document.getElementById('pinError').textContent = 'PIN incorrecto';
           setTimeout(() => {
@@ -574,6 +586,7 @@
           <i class="fa-solid ${c.icon}"></i> ${c.label}
         </button>`;
       }).join('');
+      syncPackBarOffset();
     }
 
     function selectMember(m) { state.selectedMember = m; renderTabs(); renderDocuments(); }
@@ -646,7 +659,7 @@
         const maskClass = state.privacyMode ? 'masked-text' : '';
 
         return `
-          <div onclick="handleCardClick('${doc.id}')" class="wallet-card cursor-pointer rounded-2xl p-4 bg-gradient-to-br ${catObj.gradient} shadow-lg relative overflow-hidden border ${isSelected ? 'ring-4 ring-white border-white' : 'border-white/15'}">
+          <div onclick="handleCardClick('${doc.id}')" class="wallet-card cursor-pointer rounded-2xl p-4 bg-gradient-to-br ${catObj.gradient} shadow-lg relative border ${isSelected ? 'ring-4 ring-white border-white' : 'border-white/15'}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-7 h-7 rounded-lg bg-black/25 flex items-center justify-center text-white text-xs shrink-0">
@@ -694,6 +707,7 @@
     function toggleMultiShareMode(forceState) {
       state.multiShareMode = typeof forceState === 'boolean' ? forceState : !state.multiShareMode;
       state.selectedPackIds.clear();
+      syncPackBarOffset();
       document.getElementById('packBar').classList.toggle('hidden', !state.multiShareMode);
       document.getElementById('packCount').textContent = '0';
       renderDocuments();
@@ -1130,6 +1144,7 @@
     function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function escapeAttr(str) { return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 
+    window.addEventListener('resize', syncPackBarOffset);
     renderTabs();
     renderDocuments();
     syncFromMongo(false);
