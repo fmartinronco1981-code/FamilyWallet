@@ -27,8 +27,30 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .wallet-card { transition: transform 0.18s ease, box-shadow 0.18s ease; }
-    .wallet-card:active { transform: scale(0.985); }
+
+    /* Apilamiento tipo cartera / wallet */
+    .wallet-stack > .wallet-card + .wallet-card {
+      margin-top: -2.75rem;
+    }
+    .wallet-card {
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+      box-shadow: 0 -8px 20px rgba(2, 6, 23, 0.45), 0 10px 22px rgba(2, 6, 23, 0.35);
+    }
+    .wallet-card:hover,
+    .wallet-card:focus-visible {
+      z-index: 20;
+      transform: translateY(-6px);
+      box-shadow: 0 -10px 24px rgba(2, 6, 23, 0.55), 0 14px 28px rgba(2, 6, 23, 0.45);
+    }
+    .wallet-card:active {
+      z-index: 20;
+      transform: translateY(-2px) scale(0.99);
+    }
+    .wallet-card:last-child {
+      padding-bottom: 1.5rem;
+    }
+
     .masked-text { filter: blur(6px); user-select: none; }
   </style>
 </head>
@@ -66,8 +88,8 @@
     <p id="pinError" class="text-xs text-rose-400 mt-4 h-4"></p>
   </div>
 
-  <!-- CABECERA -->
-  <header id="mainHeader" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2 shadow-lg">
+  <!-- CABECERA FIJA HASTA CATEGORÍAS -->
+  <header id="mainHeader" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2.5 shadow-lg">
     <div class="max-w-2xl mx-auto min-w-0">
       <div class="flex items-center justify-between gap-1.5 mb-2 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
@@ -140,7 +162,7 @@
   </div>
 
   <!-- LISTADO DE TARJETAS WALLET -->
-  <main id="walletMain" class="max-w-2xl mx-auto px-3 sm:px-4 pt-4 pb-8" style="touch-action: pan-y;">
+  <main id="walletMain" class="max-w-2xl mx-auto px-3 sm:px-4 pt-5 pb-10" style="touch-action: pan-y;">
     <div id="expiryBanner" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <i class="fa-solid fa-triangle-exclamation text-amber-400 text-base"></i>
@@ -151,7 +173,7 @@
       </button>
     </div>
 
-    <div id="documentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" style="touch-action: pan-y;"></div>
+    <div id="documentsGrid" class="wallet-stack flex flex-col max-w-xl mx-auto w-full" style="touch-action: pan-y;"></div>
 
     <div id="emptyState" class="hidden text-center py-16 px-4">
       <div class="w-16 h-16 rounded-2xl bg-slate-800/80 mx-auto flex items-center justify-center text-slate-500 text-2xl mb-3">
@@ -659,10 +681,10 @@
         const maskClass = state.privacyMode ? 'masked-text' : '';
 
         return `
-          <div onclick="handleCardClick('${doc.id}')" class="wallet-card cursor-pointer rounded-2xl p-4 bg-gradient-to-br ${catObj.gradient} shadow-lg relative border ${isSelected ? 'ring-4 ring-white border-white' : 'border-white/15'}">
+          <div onclick="handleCardClick('${doc.id}')" class="wallet-card cursor-pointer rounded-t-3xl rounded-b-2xl p-4 bg-gradient-to-br ${catObj.gradient} relative overflow-hidden border ${isSelected ? 'ring-4 ring-white border-white z-10' : 'border-white/20'}">
             <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-7 h-7 rounded-lg bg-black/25 flex items-center justify-center text-white text-xs shrink-0">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-black/25 flex items-center justify-center text-white text-xs shrink-0">
                   <i class="fa-solid ${catObj.icon}"></i>
                 </span>
                 <div class="min-w-0">
@@ -678,7 +700,7 @@
               }
             </div>
 
-            <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2">
+            <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <p class="text-[10px] text-white/70 uppercase">Identificador</p>
                 <p class="font-mono font-bold text-sm text-white truncate ${maskClass}">${doc.number ? escapeHtml(doc.number) : 'Sin número'}</p>
