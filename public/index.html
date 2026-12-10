@@ -667,9 +667,10 @@
     }
 
     function getMemberAlertLevel(memberName) {
+      const baseDocs = getVisibleVaultDocs();
       const docs = memberName === 'Todos'
-        ? state.documents
-        : state.documents.filter(d => d.member === memberName);
+        ? baseDocs
+        : baseDocs.filter(d => d.member === memberName);
       let hasExpired = false;
       let hasWarning = false;
       for (const doc of docs) {
@@ -728,9 +729,23 @@
       return `${d}/${m}/${y}`;
     }
 
+    function getVisibleVaultDocs() {
+      return (state.documents || []).filter(doc => {
+        if (!doc) return false;
+        const idStr = String(doc.id || '');
+        const notesStr = String(doc.notes || '').toLowerCase();
+        if (idStr.startsWith('boceto_') || notesStr.includes('boceto y color') || notesStr.includes('enviada desde móvil')) {
+          return false;
+        }
+        return true;
+      });
+    }
+
     function renderDocuments() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
+
+      const visibleDocs = getVisibleVaultDocs();
 
       const expiringDocs = visibleDocs.filter(d => {
         const st = getExpiryStatus(d.expiry, d.category);
@@ -745,17 +760,6 @@
         banner.classList.add('hidden');
         state.expiringOnly = false;
       }
-
-      const visibleDocs = state.documents.filter(doc => {
-        if (!doc) return false;
-        const idStr = String(doc.id || '');
-        const titleStr = String(doc.title || '').toLowerCase();
-        const notesStr = String(doc.notes || '').toLowerCase();
-        if (idStr.startsWith('boceto_') || notesStr.includes('boceto y color') || notesStr.includes('enviada desde móvil')) {
-          return false;
-        }
-        return true;
-      });
 
       const filtered = visibleDocs.filter(doc => {
         if (state.selectedMember !== 'Todos' && doc.member !== state.selectedMember) return false;
@@ -856,7 +860,7 @@
 
     async function shareSelectedPack() {
       if (state.selectedPackIds.size === 0) { showToast('Selecciona al menos un documento'); return; }
-      const docs = state.documents.filter(d => state.selectedPackIds.has(d.id));
+      const docs = getVisibleVaultDocs().filter(d => state.selectedPackIds.has(d.id));
       const files = [];
       let textSummary = '📋 *Documentación Familiar:*\n\n';
       for (const d of docs) {
