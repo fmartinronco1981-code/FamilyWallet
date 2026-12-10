@@ -12,6 +12,10 @@
   <style>
     :root { --bg-app: #0f172a; }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       background-color: var(--bg-app);
       color: #f8fafc;
@@ -60,48 +64,48 @@
   </div>
 
   <!-- CABECERA STICKY -->
-  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 pt-3 pb-2.5 shadow-lg">
-    <div class="max-w-2xl mx-auto">
-      <div class="flex items-center justify-between gap-2 mb-2.5">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow">
-            <i class="fa-solid fa-wallet text-white text-sm"></i>
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2 shadow-lg">
+    <div class="max-w-2xl mx-auto min-w-0">
+      <div class="flex items-center justify-between gap-1.5 mb-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow shrink-0">
+            <i class="fa-solid fa-wallet text-white text-xs sm:text-sm"></i>
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="font-bold text-base leading-tight text-white">Family Wallet</h1>
-              <span id="syncBadge" class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Conectando...
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h1 class="font-bold text-sm sm:text-base leading-tight text-white truncate">Wallet</h1>
+              <span id="syncBadge" class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sync
               </span>
             </div>
-            <p id="docCounter" class="text-[11px] text-slate-400">0 documentos guardados</p>
+            <p id="docCounter" class="text-[10px] sm:text-[11px] text-slate-400 truncate">0 docs</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <button onclick="syncFromMongo(true)" title="Refrescar desde MongoDB" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="syncFromMongo(true)" title="Refrescar desde MongoDB" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
             <i class="fa-solid fa-arrows-rotate text-xs"></i>
           </button>
-          <button onclick="togglePrivacyMode()" id="privacyBtn" title="Ocultar/Mostrar datos" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-            <i class="fa-solid fa-eye"></i>
+          <button onclick="togglePrivacyMode()" id="privacyBtn" title="Ocultar/Mostrar datos" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+            <i class="fa-solid fa-eye text-xs"></i>
           </button>
-          <button onclick="toggleMultiShareMode()" id="packBtn" title="Seleccionar varios para compartir" class="px-2.5 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-share-nodes text-cyan-400"></i>
+          <button onclick="toggleMultiShareMode()" id="packBtn" title="Seleccionar varios para compartir" class="w-8 h-8 sm:w-auto sm:px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium flex items-center justify-center gap-1 transition">
+            <i class="fa-solid fa-share-nodes text-cyan-400 text-xs"></i>
             <span class="hidden sm:inline">Pack</span>
           </button>
-          <button onclick="openSettingsModal()" title="Ajustes" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-            <i class="fa-solid fa-gear"></i>
+          <button onclick="openSettingsModal()" title="Ajustes" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+            <i class="fa-solid fa-gear text-xs"></i>
           </button>
-          <button onclick="lockApp()" title="Bloquear" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+          <button onclick="lockApp()" title="Bloquear" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 flex items-center justify-center transition">
             <i class="fa-solid fa-lock text-xs"></i>
           </button>
         </div>
       </div>
 
       <!-- BUSCADOR -->
-      <div class="relative mb-2.5">
+      <div class="relative mb-2">
         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-        <input id="searchInput" type="text" oninput="renderDocuments()" placeholder="Buscar DNI, pasaporte, SIP, póliza, nota..." class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-8 pr-8 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" />
+        <input id="searchInput" type="text" oninput="renderDocuments()" placeholder="Buscar DNI, pasaporte, SIP, póliza, nota..." class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-8 pr-8 py-1.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" />
         <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
           <i class="fa-solid fa-circle-xmark"></i>
         </button>
@@ -116,7 +120,7 @@
   </header>
 
   <!-- BARRA MODO PACK COMPARTIR -->
-  <div id="packBar" class="hidden sticky top-[156px] z-20 bg-indigo-600 text-white px-4 py-2.5 shadow-lg">
+  <div id="packBar" class="hidden sticky top-[146px] z-20 bg-indigo-600 text-white px-4 py-2.5 shadow-lg">
     <div class="max-w-2xl mx-auto flex items-center justify-between">
       <div class="text-xs font-medium">
         <span id="packCount" class="font-bold text-sm">0</span> seleccionados para compartir
@@ -133,7 +137,7 @@
   </div>
 
   <!-- LISTADO DE TARJETAS WALLET -->
-  <main class="max-w-2xl mx-auto px-4 pt-4">
+  <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-4">
     <div id="expiryBanner" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <i class="fa-solid fa-triangle-exclamation text-amber-400 text-base"></i>
@@ -468,12 +472,12 @@
           state.geminiKey = data.geminiKey;
           localStorage.setItem('fw_gemini_key', state.geminiKey);
         }
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> MongoDB Sync';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Sync';
         renderTabs();
         renderDocuments();
         if (manual) showToast('Sincronizado con MongoDB');
       } catch (err) {
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Offline / Local';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local';
         if (manual) showToast('Sin conexión al servidor API (modo local activo)');
       }
     }
@@ -488,7 +492,7 @@
           body: JSON.stringify(docObj)
         });
         if (!res.ok) throw new Error();
-        document.getElementById('syncBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> MongoDB Sync';
+        document.getElementById('syncBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Sync';
       } catch (e) {
         showToast('Guardado en local (pendiente de servidor MongoDB)');
       }
@@ -558,14 +562,14 @@
       const allMembers = ['Todos', ...state.members];
       memberContainer.innerHTML = allMembers.map(m => {
         const active = state.selectedMember === m;
-        return `<button onclick="selectMember('${escapeAttr(m)}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(m)}</button>`;
+        return `<button onclick="selectMember('${escapeAttr(m)}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition ${active ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(m)}</button>`;
       }).join('');
 
       const catContainer = document.getElementById('categoryTabs');
       const allCats = [{ id: 'Todas', label: 'Todas', icon: 'fa-layer-group' }, ...CATEGORIES];
       catContainer.innerHTML = allCats.map(c => {
         const active = state.selectedCategory === c.id;
-        return `<button onclick="selectCategory('${c.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap flex items-center gap-1.5 transition ${active ? 'bg-slate-700 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-slate-200'}">
+        return `<button onclick="selectCategory('${c.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition ${active ? 'bg-slate-700 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-slate-200'}">
           <i class="fa-solid ${c.icon}"></i> ${c.label}
         </button>`;
       }).join('');
@@ -622,7 +626,7 @@
         return true;
       });
 
-      document.getElementById('docCounter').textContent = `${state.documents.length} documento${state.documents.length === 1 ? '' : 's'} guardados`;
+      document.getElementById('docCounter').textContent = `${state.documents.length} doc${state.documents.length === 1 ? '' : 's'}`;
 
       const grid = document.getElementById('documentsGrid');
       const empty = document.getElementById('emptyState');
@@ -643,20 +647,20 @@
         return `
           <div onclick="handleCardClick('${doc.id}')" class="wallet-card cursor-pointer rounded-2xl p-4 bg-gradient-to-br ${catObj.gradient} shadow-lg relative overflow-hidden border ${isSelected ? 'ring-4 ring-white border-white' : 'border-white/15'}">
             <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-lg bg-black/25 flex items-center justify-center text-white text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-black/25 flex items-center justify-center text-white text-xs shrink-0">
                   <i class="fa-solid ${catObj.icon}"></i>
                 </span>
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-white/80 block">${escapeHtml(doc.member)} • ${escapeHtml(doc.category)}</span>
-                  <h3 class="font-bold text-base text-white leading-snug">${escapeHtml(doc.title)}</h3>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-white/80 block truncate">${escapeHtml(doc.member)} • ${escapeHtml(doc.category)}</span>
+                  <h3 class="font-bold text-base text-white leading-snug truncate">${escapeHtml(doc.title)}</h3>
                 </div>
               </div>
               ${state.multiShareMode
-                ? `<div class="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center ${isSelected ? 'bg-white text-indigo-700' : 'bg-black/20'}">
+                ? `<div class="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center shrink-0 ${isSelected ? 'bg-white text-indigo-700' : 'bg-black/20'}">
                     ${isSelected ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
                    </div>`
-                : (expStatus ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${expStatus.color} whitespace-nowrap">${expStatus.label}</span>` : '')
+                : (expStatus ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${expStatus.color} whitespace-nowrap shrink-0">${expStatus.label}</span>` : '')
               }
             </div>
 
@@ -681,7 +685,7 @@
     function togglePrivacyMode() {
       state.privacyMode = !state.privacyMode;
       const btn = document.getElementById('privacyBtn');
-      btn.innerHTML = state.privacyMode ? '<i class="fa-solid fa-eye-slash text-amber-400"></i>' : '<i class="fa-solid fa-eye"></i>';
+      btn.innerHTML = state.privacyMode ? '<i class="fa-solid fa-eye-slash text-amber-400 text-xs"></i>' : '<i class="fa-solid fa-eye text-xs"></i>';
       renderDocuments();
       showToast(state.privacyMode ? 'Números ocultos' : 'Números visibles');
     }
