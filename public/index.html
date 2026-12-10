@@ -14,7 +14,7 @@
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       overflow-y: auto;
       touch-action: pan-y;
     }
@@ -88,7 +88,7 @@
     <p id="pinError" class="text-xs text-rose-400 mt-4 h-4"></p>
   </div>
 
-  <!-- CABECERA FIJA HASTA CATEGORÍAS -->
+  <!-- CABECERA STICKY HASTA CATEGORÍAS -->
   <header id="mainHeader" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2.5 shadow-lg">
     <div class="max-w-2xl mx-auto min-w-0">
       <div class="flex items-center justify-between gap-1.5 mb-2 min-w-0">
@@ -223,7 +223,7 @@
                 </label>
                 <label class="cursor-pointer py-1.5 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5">
                   <i class="fa-solid fa-folder-open"></i> Drive / Archivo
-                  <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleFileSelect(event, 'front')" />
+                  <input type="file" accept="image/*,.heic,.heif,application/pdf" class="hidden" onchange="handleFileSelect(event, 'front')" />
                 </label>
               </div>
             </div>
@@ -247,7 +247,7 @@
                 </label>
                 <label class="cursor-pointer py-1.5 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5">
                   <i class="fa-solid fa-folder-open"></i> Drive / Archivo
-                  <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleFileSelect(event, 'back')" />
+                  <input type="file" accept="image/*,.heic,.heif,application/pdf" class="hidden" onchange="handleFileSelect(event, 'back')" />
                 </label>
               </div>
             </div>
@@ -898,18 +898,48 @@
       else titleInput.placeholder = `Ej. ${cat}`;
     }
 
+    function isLikelyImageFile(file) {
+      if (!file) return false;
+      if (file.type && file.type.startsWith('image/')) return true;
+      return /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(file.name || '');
+    }
+
+    function isLikelyPdfFile(file) {
+      if (!file) return false;
+      if (file.type === 'application/pdf') return true;
+      return /\.pdf$/i.test(file.name || '');
+    }
+
     async function handleFileSelect(event, side) {
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
+      if (event.target) event.target.value = '';
       if (!file) return;
-      if (file.type === 'application/pdf') {
-        if (file.size > 4 * 1024 * 1024) { showToast('El PDF supera los 4 MB.'); return; }
-        const dataUrl = await fileToDataUrl(file);
-        setAttachmentPreview(side, { isPdf: true, name: file.name, data: dataUrl });
-      } else if (file.type.startsWith('image/')) {
-        const compressed = await compressImage(file, 1500, 0.8);
-        setAttachmentPreview(side, { isPdf: false, name: file.name, data: compressed });
+
+      try {
+        if (isLikelyPdfFile(file)) {
+          if (file.size > 4 * 1024 * 1024) {
+            showToast('El PDF supera los 4 MB.');
+            return;
+          }
+          const dataUrl = await fileToDataUrl(file);
+          setAttachmentPreview(side, { isPdf: true, name: file.name || 'documento.pdf', data: dataUrl });
+          showToast('PDF cargado');
+          return;
+        }
+
+        if (isLikelyImageFile(file)) {
+          showToast('Optimizando foto...');
+          const compressed = await compressImage(file, 1280, 0.74, 650 * 1024);
+          setAttachmentPreview(side, { isPdf: false, name: file.name || 'foto.jpg', data: compressed });
+          showToast('Foto lista y ligera');
+          return;
+        }
+
+        showToast(`Formato no compatible (${file.type || 'archivo'})`);
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'No se pudo cargar el archivo';
+        showToast(msg.slice(0, 75));
       }
-      event.target.value = '';
     }
 
     function setAttachmentPreview(side, attObj) {
@@ -934,29 +964,76 @@
       document.getElementById(`preview${cap}Box`).classList.add('hidden');
     }
 
-    function compressImage(file, maxWidth, quality) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            let w = img.width, h = img.height;
-            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
+    async function loadSourceForCanvas(file) {
+      if (typeof createImageBitmap === 'function') {
+        try {
+          return await createImageBitmap(file, { imageOrientation: 'from-image' });
+        } catch (e) {
+          try {
+            return await createImageBitmap(file);
+          } catch (e2) {}
+        }
+      }
+
+      const dataUrl = await fileToDataUrl(file);
+      return await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('El navegador no pudo abrir esta imagen'));
+        img.src = dataUrl;
       });
     }
 
+    function estimateDataUrlBytes(dataUrl) {
+      const base64 = String(dataUrl || '').split(',')[1] || '';
+      return Math.ceil((base64.length * 3) / 4);
+    }
+
+    async function compressImage(file, maxWidth = 1280, initialQuality = 0.74, maxBytes = 650 * 1024) {
+      const source = await loadSourceForCanvas(file);
+      const srcWidth = source.width || source.naturalWidth;
+      const srcHeight = source.height || source.naturalHeight;
+      if (!srcWidth || !srcHeight) {
+        if (source && typeof source.close === 'function') source.close();
+        throw new Error('Dimensiones de imagen no válidas');
+      }
+
+      const steps = [
+        { width: maxWidth, quality: initialQuality },
+        { width: 1080, quality: 0.65 },
+        { width: 900, quality: 0.58 }
+      ];
+
+      let bestDataUrl = '';
+      for (const step of steps) {
+        let w = srcWidth;
+        let h = srcHeight;
+        if (w > step.width) {
+          h = Math.round((h * step.width) / w);
+          w = step.width;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, w);
+        canvas.height = Math.max(1, h);
+        const ctx = canvas.getContext('2d', { alpha: false });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+        bestDataUrl = canvas.toDataURL('image/jpeg', step.quality);
+        if (estimateDataUrlBytes(bestDataUrl) <= maxBytes) {
+          break;
+        }
+      }
+
+      if (source && typeof source.close === 'function') source.close();
+      return bestDataUrl;
+    }
+
     function fileToDataUrl(file) {
-      return new Promise((resolve) => {
+      return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = () => reject(new Error('Error al leer el archivo'));
         reader.readAsDataURL(file);
       });
     }
