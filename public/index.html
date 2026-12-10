@@ -88,8 +88,8 @@
     <p id="pinError" class="text-xs text-rose-400 mt-4 h-4"></p>
   </div>
 
-  <!-- CABECERA STICKY HASTA CATEGORÍAS -->
-  <header id="mainHeader" class="sticky top-0 z-30 bg-slate-900 border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2.5 shadow-lg">
+  <!-- CABECERA FIJA ARRIBA HASTA CATEGORÍAS -->
+  <header id="mainHeader" class="fixed top-0 left-0 right-0 z-40 bg-slate-900 border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2.5 shadow-lg">
     <div class="max-w-2xl mx-auto min-w-0">
       <div class="flex items-center justify-between gap-1.5 mb-2 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
@@ -145,7 +145,7 @@
   </header>
 
   <!-- BARRA MODO PACK COMPARTIR -->
-  <div id="packBar" class="hidden sticky top-0 z-20 bg-indigo-600 text-white px-4 py-2.5 shadow-lg">
+  <div id="packBar" class="hidden fixed top-44 left-0 right-0 z-30 bg-indigo-600 text-white px-4 py-2.5 shadow-lg">
     <div class="max-w-2xl mx-auto flex items-center justify-between">
       <div class="text-xs font-medium">
         <span id="packCount" class="font-bold text-sm">0</span> seleccionados para compartir
@@ -162,7 +162,7 @@
   </div>
 
   <!-- LISTADO DE TARJETAS WALLET -->
-  <main id="walletMain" class="max-w-2xl mx-auto px-3 sm:px-4 pt-5 pb-10" style="touch-action: pan-y;">
+  <main id="walletMain" class="max-w-2xl mx-auto px-3 sm:px-4 pt-44 pb-10" style="touch-action: pan-y;">
     <div id="expiryBanner" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <i class="fa-solid fa-triangle-exclamation text-amber-400 text-base"></i>
@@ -190,7 +190,7 @@
   </button>
 
   <!-- MODAL AÑADIR / EDITAR DOCUMENTO -->
-  <div id="editorModal" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+  <div id="editorModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
         <div class="flex items-center justify-between pb-3 border-b border-slate-800">
@@ -319,7 +319,7 @@
   </div>
 
   <!-- MODAL VISOR DETALLE DE TARJETA -->
-  <div id="viewerModal" class="hidden fixed inset-0 z-40 bg-slate-950/90 backdrop-blur-md overflow-y-auto">
+  <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md overflow-y-auto">
     <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-xl rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
         <div id="viewerHeader" class="p-5 bg-gradient-to-r from-indigo-600 to-blue-700 text-white relative">
@@ -386,7 +386,7 @@
   </div>
 
   <!-- MODAL AJUSTES -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-5">
         <div class="flex items-center justify-between pb-3 border-b border-slate-800">
@@ -480,14 +480,6 @@
     };
 
     let enteredPin = '';
-
-    function syncPackBarOffset() {
-      const header = document.getElementById('mainHeader');
-      const packBar = document.getElementById('packBar');
-      if (header && packBar) {
-        packBar.style.top = `${header.offsetHeight}px`;
-      }
-    }
 
     function getApiUrl(path) {
       const base = (state.apiBase || '').trim().replace(/\/$/, '');
@@ -640,7 +632,6 @@
           document.getElementById('pinScreen').classList.add('hidden');
           enteredPin = '';
           updatePinDots();
-          syncPackBarOffset();
         } else {
           document.getElementById('pinError').textContent = 'PIN incorrecto';
           setTimeout(() => {
@@ -687,7 +678,6 @@
           <i class="fa-solid ${c.icon}"></i> ${c.label}
         </button>`;
       }).join('');
-      syncPackBarOffset();
     }
 
     function selectMember(m) { state.selectedMember = m; renderTabs(); renderDocuments(); }
@@ -808,7 +798,6 @@
     function toggleMultiShareMode(forceState) {
       state.multiShareMode = typeof forceState === 'boolean' ? forceState : !state.multiShareMode;
       state.selectedPackIds.clear();
-      syncPackBarOffset();
       document.getElementById('packBar').classList.toggle('hidden', !state.multiShareMode);
       document.getElementById('packCount').textContent = '0';
       renderDocuments();
@@ -1357,7 +1346,6 @@
     function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function escapeAttr(str) { return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 
-    window.addEventListener('resize', syncPackBarOffset);
     renderTabs();
     renderDocuments();
     syncFromMongo(false);
