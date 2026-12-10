@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Boceto y Color — Estudio Creativo de Lucía</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root { --bg-app: #0f172a; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+    body {
+      background-color: var(--bg-app);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .color-swatch {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .color-swatch.active {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px #06b6d4;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- CABECERA FIJA -->
+  <header id="studioHeader" class="fixed top-0 left-0 right-0 z-40 bg-slate-900 border-b border-slate-800 px-3 sm:px-4 py-2.5 shadow-lg">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-500 via-pink-500 to-amber-400 flex items-center justify-center shadow shrink-0">
+          <i class="fa-solid fa-palette text-white text-sm"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-bold text-sm sm:text-base text-white truncate">Boceto y Color</h1>
+            <span id="cloudBadge" class="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local
+            </span>
+          </div>
+          <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">Foto → Boceto para colorear + guía de color</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openGalleryModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-images text-amber-400"></i>
+          <span>Mis láminas</span>
+          <span id="savedCountBadge" class="px-1.5 py-0.2 rounded-full bg-slate-700 text-[10px] text-cyan-300">0</span>
+        </button>
+        <button onclick="openConfigModal()" title="Ajustes de IA y nube" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+          <i class="fa-solid fa-gear text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-20 space-y-4">
+
+    <!-- PASO 1: CAPTURA DE FOTO -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 shadow-xl">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 text-xs flex items-center justify-center font-bold">1</span>
+            Saca una foto o elige una imagen
+          </h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">Un juguete, animal, planta, dibujo o escena para convertir en lámina.</p>
+        </div>
+        <div id="photoActions" class="hidden flex items-center gap-1.5">
+          <button type="button" onclick="rotateSourcePhoto()" title="Girar 90°" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1">
+            <i class="fa-solid fa-rotate-right"></i> Girar
+          </button>
+          <button type="button" onclick="clearSourcePhoto()" title="Quitar foto" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-medium flex items-center gap-1">
+            <i class="fa-solid fa-trash"></i> Quitar
+          </button>
+        </div>
+      </div>
+
+      <div id="sourceDropzone" class="border-2 border-dashed border-slate-700 rounded-2xl p-4 text-center bg-slate-950/50">
+        <div id="sourcePreviewWrap" class="hidden mb-3">
+          <img id="sourcePreviewImg" alt="Foto original" class="max-h-60 mx-auto rounded-2xl border border-slate-700 shadow object-contain" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <label class="cursor-pointer px-4 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-bold shadow flex items-center gap-2 transition">
+            <i class="fa-solid fa-camera text-sm"></i> Hacer foto
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoInput(event)" />
+          </label>
+          <label class="cursor-pointer px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-2 transition">
+            <i class="fa-solid fa-folder-open text-sm text-amber-400"></i> Elegir foto
+            <input type="file" accept="image/*,.heic,.heif" class="hidden" onchange="handlePhotoInput(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Título de la lámina</label>
+          <input id="sheetTitleInput" type="text" placeholder="Ej. Dinosaurio verde, Coche..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Nivel de trazo</label>
+          <select id="detailLevelSelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+            <option value="simple">Infantil fácil (trazos gruesos y claros)</option>
+            <option value="medium" selected>Equilibrado (detalles suaves para colorear)</option>
+            <option value="detailed">Más detalle (contornos finos y claros)</option>
+          </select>
+        </div>
+        <button type="button" id="generateBtn" onclick="generateSketchAndPalette()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 text-white font-bold text-xs shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Crear boceto y paleta
+        </button>
+      </div>
+      <p id="genStatusText" class="text-[11px] text-slate-400 mt-2">Sube una foto y pulsa «Crear boceto y paleta».</p>
+    </section>
+
+    <!-- PASO 2: GUÍA DE COLOR + ZONA PARA COLOREAR -->
+    <section id="workspaceSection" class="hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-4 shadow-xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h2 id="activeSheetTitle" class="text-base font-bold text-white">Lámina para colorear</h2>
+          <p id="activeSheetTip" class="text-[11px] text-cyan-300"></p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="toggleOriginalReference()" id="refToggleBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-regular fa-image text-cyan-400"></i> Ver foto original
+          </button>
+          <button type="button" onclick="saveCurrentSheet()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar lámina
+          </button>
+        </div>
+      </div>
+
+      <!-- REFERENCIA FOTO ORIGINAL COLAPSABLE -->
+      <div id="originalRefBox" class="hidden bg-slate-950/80 border border-slate-800 rounded-2xl p-3 flex flex-col sm:flex-row items-center gap-3">
+        <img id="originalRefImg" alt="Referencia original" class="w-32 h-32 object-contain rounded-xl border border-slate-800 bg-slate-900 shrink-0" />
+        <div class="text-xs text-slate-300 space-y-1">
+          <p class="font-semibold text-white">Guía visual de la foto real</p>
+          <p id="originalRefDesc" class="text-[11px] text-slate-400">Observa dónde aparece cada color en la foto original para practicar la observación.</p>
+        </div>
+      </div>
+
+      <!-- PALETA DE COLORES SUGERIDA -->
+      <div class="bg-slate-950/60 border border-slate-800/90 rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+            <i class="fa-solid fa-swatchbook text-pink-400"></i> Paleta de colores sugerida
+          </span>
+          <span class="text-[10px] text-slate-400">Toca un color para pintar con él</span>
+        </div>
+        <div id="paletteContainer" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- BARRA DE HERRAMIENTAS DE PINTURA -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/70 rounded-2xl p-2.5">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="toolBrushBtn" onclick="selectTool('brush')" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-paintbrush"></i> Pincel
+          </button>
+          <button type="button" id="toolEraserBtn" onclick="selectTool('eraser')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-eraser"></i> Goma
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] text-slate-400">Grosor:</span>
+          <input id="brushSizeRange" type="range" min="4" max="36" value="14" class="w-24 accent-cyan-400" />
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="undoPaintStroke()" title="Deshacer trazo" class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          <button type="button" onclick="resetColoringToCleanSketch()" title="Limpiar pintura y volver al boceto" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-amber-300 text-xs font-semibold flex items-center gap-1">
+            <i class="fa-solid fa-broom"></i> Limpiar
+          </button>
+          <button type="button" onclick="downloadColoringImage()" title="Descargar lámina" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-cyan-300 text-xs font-semibold flex items-center gap-1">
+            <i class="fa-solid fa-download"></i> PNG
+          </button>
+        </div>
+      </div>
+
+      <!-- LIENZO INTERACTIVO PARA COLOREAR -->
+      <div class="bg-white rounded-2xl p-2 shadow-inner border-2 border-slate-700 flex items-center justify-center overflow-hidden">
+        <canvas id="coloringCanvas" class="max-w-full max-h-[68vh] w-auto h-auto rounded-xl cursor-crosshair block" style="touch-action: none;"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL MIS LÁMINAS GUARDADAS -->
+  <div id="galleryModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <h2 class="font-bold text-lg text-white flex items-center gap-2">
+            <i class="fa-solid fa-images text-amber-400"></i> Mis láminas guardadas
+          </h2>
+          <button onclick="closeGalleryModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[65vh] overflow-y-auto pr-1"></div>
+        <p id="galleryEmpty" class="hidden text-center text-xs text-slate-400 py-8">Todavía no has guardado ninguna lámina. Crea un boceto y pulsa «Guardar lámina».</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AJUSTES -->
+  <div id="configModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <h2 class="font-bold text-lg text-white">Ajustes</h2>
+          <button onclick="closeConfigModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="bg-slate-800/60 rounded-2xl p-3.5 space-y-2">
+          <label class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> API Key de Google Gemini
+          </label>
+          <input id="cfgGeminiKey" type="password" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+          <p class="text-[11px] text-slate-400">Genera la lámina limpia para colorear con IA y extrae la paleta de colores sugerida de la foto. Si no hay clave o falla la conexión, crea un boceto de contornos y paleta en local.</p>
+        </div>
+
+        <div class="bg-slate-800/60 rounded-2xl p-3.5 space-y-2">
+          <label class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-database"></i> Sincronización opcional (MongoDB / Vercel)
+          </label>
+          <input id="cfgApiBase" type="text" placeholder="Vacío si usas el mismo dominio o http://localhost:3000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+          <input id="cfgRoom" type="text" placeholder="Sala familiar (ej. lucia-arte)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+
+        <button type="button" onclick="saveConfig()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">
+          Guardar Ajustes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-700 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const VISION_TEXT_MODEL = 'gemini-3.5-flash-lite';
+    const IMAGE_SKETCH_MODEL = 'gemini-2.5-flash-image';
+
+    const FALLBACK_PALETTE = [
+      { name: 'Rojo fresa', hex: '#ef4444' },
+      { name: 'Naranja sol', hex: '#f97316' },
+      { name: 'Amarillo patito', hex: '#eab308' },
+      { name: 'Verde hoja', hex: '#22c55e' },
+      { name: 'Azul cielo', hex: '#38bdf8' },
+      { name: 'Morado uva', hex: '#a855f7' },
+      { name: 'Rosa chicle', hex: '#ec4899' },
+      { name: 'Marrón chocolate', hex: '#92400e' }
+    ];
+
+    let state = {
+      geminiKey: localStorage.getItem('bc_gemini_key') || localStorage.getItem('fw_gemini_key') || '',
+      apiBase: localStorage.getItem('bc_api_base') || localStorage.getItem('fw_api_base') || '',
+      room: localStorage.getItem('bc_room') || 'lucia-arte',
+      sheets: JSON.parse(localStorage.getItem('bc_sheets') || '[]'),
+      sourcePhotoDataUrl: null,
+      cleanSketchDataUrl: null,
+      palette: [...FALLBACK_PALETTE],
+      selectedColor: FALLBACK_PALETTE[3].hex,
+      tool: 'brush',
+      undoStack: [],
+      isDrawing: false,
+      lastPoint: null,
+      currentSheetId: null,
+      tipText: ''
+    };
+
+    const canvas = document.getElementById('coloringCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    function getApiUrl(path) {
+      const base = (state.apiBase || '').trim().replace(/\/$/, '');
+      if (base && window.location.protocol === 'https:' && base.startsWith('http://') && window.location.hostname !== 'localhost') {
+        return path;
+      }
+      return `${base}${path}`;
+    }
+
+    function persistSheetsLocal() {
+      localStorage.setItem('bc_sheets', JSON.stringify(state.sheets));
+      updateSavedBadge();
+    }
+
+    function updateSavedBadge() {
+      document.getElementById('savedCountBadge').textContent = String(state.sheets.length);
+    }
+
+    async function syncSheetsFromCloud(manual = false) {
+      const badge = document.getElementById('cloudBadge');
+      const room = encodeURIComponent((state.room || 'lucia-arte').trim());
+      try {
+        const res = await fetch(getApiUrl(`/api/sketch/${room}`));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) throw new Error('No JSON');
+        const data = await res.json();
+        if (Array.isArray(data.sheets) && data.sheets.length > 0) {
+          const map = new Map();
+          data.sheets.forEach(s => { if (s && s.id) map.set(s.id, s); });
+          state.sheets.forEach(s => {
+            if (!s || !s.id) return;
+            const existing = map.get(s.id);
+            if (!existing || (Number(s.updatedAt) || 0) >= (Number(existing.updatedAt) || 0)) {
+              map.set(s.id, s);
+            }
+          });
+          state.sheets = Array.from(map.values()).sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+          persistSheetsLocal();
+        }
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Nube';
+        if (manual) showToast('Láminas sincronizadas');
+      } catch (e) {
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local';
+        if (manual) showToast('Guardado en local');
+      }
+    }
+
+    async function pushSheetToCloud(sheetObj) {
+      const room = encodeURIComponent((state.room || 'lucia-arte').trim());
+      try {
+        await fetch(getApiUrl(`/api/sketch/${room}/sheet`), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sheetObj)
+        });
+        document.getElementById('cloudBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Nube';
+      } catch (e) {}
+    }
+
+    function parseDataUrlParts(dataUrl) {
+      const match = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
+      if (!match) return null;
+      return { mimeType: match[1], base64Data: match[2] };
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result);
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function loadImageElement(src) {
+      return await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('No se pudo cargar la imagen'));
+        img.src = src;
+      });
+    }
+
+    async function compressPhoto(file, maxSide = 1280, quality = 0.78) {
+      const dataUrl = await fileToDataUrl(file);
+      const img = await loadImageElement(dataUrl);
+      const w0 = img.naturalWidth || img.width;
+      const h0 = img.naturalHeight || img.height;
+      let w = w0;
+      let h = h0;
+      if (Math.max(w, h) > maxSide) {
+        if (w >= h) {
+          h = Math.round((h * maxSide) / w);
+          w = maxSide;
+        } else {
+          w = Math.round((w * maxSide) / h);
+          h = maxSide;
+        }
+      }
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, w);
+      c.height = Math.max(1, h);
+      const cctx = c.getContext('2d', { alpha: false });
+      cctx.fillStyle = '#ffffff';
+      cctx.fillRect(0, 0, c.width, c.height);
+      cctx.drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', quality);
+    }
+
+    async function handlePhotoInput(event) {
+      const file = event.target.files && event.target.files[0];
+      if (event.target) event.target.value = '';
+      if (!file) return;
+      try {
+        showToast('Preparando foto...');
+        const compressed = await compressPhoto(file, 1280, 0.78);
+        setSourcePhoto(compressed);
+        showToast('Foto lista');
+      } catch (err) {
+        showToast('No se pudo cargar la foto');
+      }
+    }
+
+    function setSourcePhoto(dataUrl) {
+      state.sourcePhotoDataUrl = dataUrl;
+      document.getElementById('sourcePreviewImg').src = dataUrl;
+      document.getElementById('sourcePreviewWrap').classList.remove('hidden');
+      document.getElementById('photoActions').classList.remove('hidden');
+      document.getElementById('originalRefImg').src = dataUrl;
+    }
+
+    async function rotateSourcePhoto() {
+      if (!state.sourcePhotoDataUrl) return;
+      const img = await loadImageElement(state.sourcePhotoDataUrl);
+      const c = document.createElement('canvas');
+      c.width = img.naturalHeight || img.height;
+      c.height = img.naturalWidth || img.width;
+      const cctx = c.getContext('2d', { alpha: false });
+      cctx.fillStyle = '#ffffff';
+      cctx.fillRect(0, 0, c.width, c.height);
+      cctx.translate(c.width / 2, c.height / 2);
+      cctx.rotate(Math.PI / 2);
+      cctx.drawImage(img, -(img.width / 2), -(img.height / 2), img.width, img.height);
+      setSourcePhoto(c.toDataURL('image/jpeg', 0.8));
+      showToast('Foto girada 90°');
+    }
+
+    function clearSourcePhoto() {
+      state.sourcePhotoDataUrl = null;
+      document.getElementById('sourcePreviewImg').src = '';
+      document.getElementById('sourcePreviewWrap').classList.add('hidden');
+      document.getElementById('photoActions').classList.add('hidden');
+    }
+
+    async function extractDominantPaletteLocal(dataUrl, count = 7) {
+      const img = await loadImageElement(dataUrl);
+      const c = document.createElement('canvas');
+      c.width = 96;
+      c.height = 96;
+      const cctx = c.getContext('2d');
+      cctx.drawImage(img, 0, 0, 96, 96);
+      const pixels = cctx.getImageData(0, 0, 96, 96).data;
+
+      const buckets = new Map();
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
+        if (a < 128) continue;
+        const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+        if (maxC > 242 && minC > 235) continue;
+        if (maxC < 24) continue;
+        const qr = Math.round(r / 36) * 36;
+        const qg = Math.round(g / 36) * 36;
+        const qb = Math.round(b / 36) * 36;
+        const key = `${qr},${qg},${qb}`;
+        buckets.set(key, (buckets.get(key) || 0) + 1);
+      }
+
+      const sorted = Array.from(buckets.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, count)
+        .map(([key], idx) => {
+          const [r, g, b] = key.split(',').map(Number);
+          const hex = '#' + [r, g, b].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+          return { name: `Color ${idx + 1}`, hex };
+        });
+
+      return sorted.length >= 4 ? sorted : [...FALLBACK_PALETTE];
+    }
+
+    async function createLocalLineArtFallback(dataUrl, detailLevel = 'medium') {
+      const img = await loadImageElement(dataUrl);
+      const maxDim = 900;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (Math.max(w, h) > maxDim) {
+        if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const cctx = c.getContext('2d', { willReadFrequently: true });
+      cctx.fillStyle = '#ffffff';
+      cctx.fillRect(0, 0, w, h);
+      cctx.drawImage(img, 0, 0, w, h);
+
+      const src = cctx.getImageData(0, 0, w, h);
+      const d = src.data;
+      const gray = new Float32Array(w * h);
+      for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+        gray[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      }
+
+      const threshold = detailLevel === 'simple' ? 58 : (detailLevel === 'detailed' ? 28 : 42);
+      const out = cctx.createImageData(w, h);
+      const od = out.data;
+      od.fill(255);
+      for (let i = 3; i < od.length; i += 4) od[i] = 255;
+
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          const gx = Math.abs(gray[idx - 1] - gray[idx + 1]);
+          const gy = Math.abs(gray[idx - w] - gray[idx + w]);
+          if (gx + gy > threshold) {
+            const p = idx * 4;
+            od[p] = 24;
+            od[p + 1] = 24;
+            od[p + 2] = 32;
+            od[p + 3] = 255;
+          }
+        }
+      }
+
+      cctx.putImageData(out, 0, 0);
+      return c.toDataURL('image/png');
+    }
+
+    async function generateSketchWithGemini(dataUrl, detailLevel, apiKey) {
+      const parsed = parseDataUrlParts(dataUrl);
+      if (!parsed) throw new Error('Imagen no válida');
+
+      const detailHint = detailLevel === 'simple'
+        ? 'Very simple, bold, thick clean black outlines with wide easy-to-color areas suitable for a 4-year-old child, minimal background clutter.'
+        : (detailLevel === 'detailed'
+          ? 'Clean crisp black outlines for a coloring page with clear shapes and moderate detail, pure white background, no shading or gray tones.'
+          : 'Clean, clear black line-art coloring book page with distinct outlines and simple shapes for children, pure white background, no gray shading or gradients.');
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_SKETCH_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: `Convert this photo into a black-and-white coloring book outline drawing. ${detailHint} Do not add text or watermarks.` },
+              { inline_data: { mime_type: parsed.mimeType, data: parsed.base64Data } }
+            ]
+          }],
+          generationConfig: {
+            responseModalities: ['TEXT', 'IMAGE']
+          }
+        })
+      });
+
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error?.message || `HTTP ${resp.status}`);
+
+      const parts = data.candidates?.[0]?.content?.parts || [];
+      for (const part of parts) {
+        const inline = part.inlineData || part.inline_data;
+        if (inline && inline.data) {
+          const mime = inline.mimeType || inline.mime_type || 'image/png';
+          return `data:${mime};base64,${inline.data}`;
+        }
+      }
+      throw new Error('El modelo no devolvió imagen');
+    }
+
+    async function generatePaletteWithGemini(dataUrl, apiKey) {
+      const parsed = parseDataUrlParts(dataUrl);
+      if (!parsed) return await extractDominantPaletteLocal(dataUrl);
+
+      const prompt = `Analiza esta foto para hacer una guía de colores infantil para colorear. Devuelve ÚNICAMENTE un JSON válido sin markdown con este formato:
+{
+  "suggestedTitle": "título corto y alegre en español (ej: Perrito juguetón)",
+  "tip": "consejo breve de 1 frase para colorear mirando la foto",
+  "colors": [
+    { "name": "nombre corto del color en español (ej: Marrón claro)", "hex": "#c68b59" }
+  ]
+}
+Incluye entre 5 y 8 colores vivos y claros representados en la imagen.`;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${VISION_TEXT_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: parsed.mimeType, data: parsed.base64Data } }
+            ]
+          }],
+          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+        })
+      });
+
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error?.message || `HTTP ${resp.status}`);
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+      const parsedJson = JSON.parse(cleaned);
+
+      const validColors = Array.isArray(parsedJson.colors)
+        ? parsedJson.colors.filter(c => c && typeof c.hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.hex.trim())).map(c => ({
+            name: String(c.name || 'Color').trim(),
+            hex: c.hex.trim()
+          }))
+        : [];
+
+      return {
+        colors: validColors.length >= 3 ? validColors : await extractDominantPaletteLocal(dataUrl),
+        suggestedTitle: parsedJson.suggestedTitle ? String(parsedJson.suggestedTitle).trim() : '',
+        tip: parsedJson.tip ? String(parsedJson.tip).trim() : ''
+      };
+    }
+
+    async function generateSketchAndPalette() {
+      if (!state.sourcePhotoDataUrl) {
+        showToast('Sube o haz primero una foto');
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      const statusEl = document.getElementById('genStatusText');
+      const detailLevel = document.getElementById('detailLevelSelect').value;
+      const key = (state.geminiKey || '').trim();
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creando...';
+
+      try {
+        let sketchUrl = '';
+        let paletteResult = null;
+
+        if (key) {
+          statusEl.textContent = 'Generando boceto y paleta de colores con Gemini...';
+          const [sketchRes, palRes] = await Promise.allSettled([
+            generateSketchWithGemini(state.sourcePhotoDataUrl, detailLevel, key),
+            generatePaletteWithGemini(state.sourcePhotoDataUrl, key)
+          ]);
+
+          sketchUrl = sketchRes.status === 'fulfilled'
+            ? sketchRes.value
+            : await createLocalLineArtFallback(state.sourcePhotoDataUrl, detailLevel);
+
+          paletteResult = palRes.status === 'fulfilled'
+            ? palRes.value
+            : { colors: await extractDominantPaletteLocal(state.sourcePhotoDataUrl), suggestedTitle: '', tip: '' };
+        } else {
+          statusEl.textContent = 'Generando contorno y paleta en local (configura tu API Key en Ajustes para usar IA)...';
+          sketchUrl = await createLocalLineArtFallback(state.sourcePhotoDataUrl, detailLevel);
+          paletteResult = { colors: await extractDominantPaletteLocal(state.sourcePhotoDataUrl), suggestedTitle: '', tip: '' };
+        }
+
+        const titleInput = document.getElementById('sheetTitleInput');
+        if (!titleInput.value.trim() && paletteResult.suggestedTitle) {
+          titleInput.value = paletteResult.suggestedTitle;
+        }
+        const finalTitle = titleInput.value.trim() || 'Lámina de Lucía';
+
+        state.currentSheetId = null;
+        state.cleanSketchDataUrl = sketchUrl;
+        state.palette = paletteResult.colors;
+        state.selectedColor = state.palette[0]?.hex || '#22c55e';
+        state.tipText = paletteResult.tip || 'Fíjate en la foto original y prueba los colores de la paleta.';
+
+        await loadSketchOntoCanvas(sketchUrl);
+        renderPalette();
+        openWorkspace(finalTitle, state.tipText);
+        statusEl.textContent = '¡Listo para colorear!';
+        showToast('Boceto y paleta listos');
+      } catch (err) {
+        statusEl.textContent = 'Error al generar el boceto';
+        showToast('No se pudo procesar la foto');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Crear boceto y paleta';
+      }
+    }
+
+    async function loadSketchOntoCanvas(sketchUrl, existingPaintedUrl = null) {
+      const targetUrl = existingPaintedUrl || sketchUrl;
+      const img = await loadImageElement(targetUrl);
+      const maxW = 960;
+      let w = img.naturalWidth || img.width || 600;
+      let h = img.naturalHeight || img.height || 600;
+      if (w > maxW) {
+        h = Math.round((h * maxW) / w);
+        w = maxW;
+      }
+      canvas.width = w;
+      canvas.height = h;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      state.undoStack = [canvas.toDataURL('image/png')];
+    }
+
+    function openWorkspace(title, tip) {
+      document.getElementById('workspaceSection').classList.remove('hidden');
+      document.getElementById('activeSheetTitle').textContent = title;
+      document.getElementById('activeSheetTip').textContent = tip;
+      document.getElementById('originalRefImg').src = state.sourcePhotoDataUrl || '';
+      selectTool('brush');
+      document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleOriginalReference() {
+      const box = document.getElementById('originalRefBox');
+      box.classList.toggle('hidden');
+    }
+
+    function renderPalette() {
+      const container = document.getElementById('paletteContainer');
+      container.innerHTML = state.palette.map(item => {
+        const active = state.tool === 'brush' && state.selectedColor.toLowerCase() === item.hex.toLowerCase();
+        return `
+          <button type="button" onclick="pickColor('${escapeAttr(item.hex)}')" class="color-swatch shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl bg-slate-900 border border-slate-700 ${active ? 'active border-cyan-400' : ''}">
+            <span class="w-6 h-6 rounded-full border border-white/40 shrink-0" style="background-color:${escapeAttr(item.hex)}"></span>
+            <span class="text-xs font-semibold text-white whitespace-nowrap">${escapeHtml(item.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function pickColor(hex) {
+      state.selectedColor = hex;
+      selectTool('brush');
+      renderPalette();
+    }
+
+    function selectTool(toolName) {
+      state.tool = toolName;
+      const brushBtn = document.getElementById('toolBrushBtn');
+      const eraserBtn = document.getElementById('toolEraserBtn');
+      if (toolName === 'brush') {
+        brushBtn.className = 'px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold flex items-center gap-1.5';
+        eraserBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5';
+      } else {
+        eraserBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5';
+        brushBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5';
+      }
+      renderPalette();
+    }
+
+    function getCanvasCoordinates(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / (rect.width || 1);
+      const scaleY = canvas.height / (rect.height || 1);
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    function startStroke(clientX, clientY) {
+      state.isDrawing = true;
+      state.lastPoint = getCanvasCoordinates(clientX, clientY);
+      drawSegment(state.lastPoint, state.lastPoint);
+    }
+
+    function moveStroke(clientX, clientY) {
+      if (!state.isDrawing || !state.lastPoint) return;
+      const pt = getCanvasCoordinates(clientX, clientY);
+      drawSegment(state.lastPoint, pt);
+      state.lastPoint = pt;
+    }
+
+    function drawSegment(p1, p2) {
+      const size = Number(document.getElementById('brushSizeRange').value) || 14;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = size;
+
+      if (state.tool === 'eraser') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = '#ffffff';
+      } else {
+        // 'multiply' permite colorear por dentro sin tapar las líneas negras del boceto
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.strokeStyle = state.selectedColor;
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function endStroke() {
+      if (!state.isDrawing) return;
+      state.isDrawing = false;
+      state.lastPoint = null;
+      state.undoStack.push(canvas.toDataURL('image/png'));
+      if (state.undoStack.length > 20) state.undoStack.shift();
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      startStroke(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!state.isDrawing) return;
+      e.preventDefault();
+      moveStroke(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointerup', () => endStroke());
+    canvas.addEventListener('pointercancel', () => endStroke());
+
+    function undoPaintStroke() {
+      if (state.undoStack.length <= 1) {
+        showToast('Nada más que deshacer');
+        return;
+      }
+      state.undoStack.pop();
+      const prev = state.undoStack[state.undoStack.length - 1];
+      loadSketchOntoCanvas(prev);
+      showToast('Trazo deshecho');
+    }
+
+    async function resetColoringToCleanSketch() {
+      if (!state.cleanSketchDataUrl) return;
+      await loadSketchOntoCanvas(state.cleanSketchDataUrl);
+      showToast('Boceto limpio');
+    }
+
+    function downloadColoringImage() {
+      const title = (document.getElementById('activeSheetTitle').textContent || 'lamina-colorear').replace(/\s+/g, '-').toLowerCase();
+      const link = document.createElement('a');
+      link.download = `${title}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Imagen descargada');
+    }
+
+    async function saveCurrentSheet() {
+      if (!state.cleanSketchDataUrl) return;
+      const title = document.getElementById('sheetTitleInput').value.trim() || document.getElementById('activeSheetTitle').textContent || 'Lámina de Lucía';
+      const id = state.currentSheetId || ('sheet_' + Date.now());
+      const sheetObj = {
+        id,
+        title,
+        tip: state.tipText,
+        sourcePhoto: state.sourcePhotoDataUrl,
+        cleanSketch: state.cleanSketchDataUrl,
+        coloredImage: canvas.toDataURL('image/jpeg', 0.82),
+        palette: state.palette,
+        updatedAt: Date.now()
+      };
+
+      const idx = state.sheets.findIndex(s => s.id === id);
+      if (idx >= 0) state.sheets[idx] = sheetObj;
+      else state.sheets.unshift(sheetObj);
+
+      state.currentSheetId = id;
+      document.getElementById('activeSheetTitle').textContent = title;
+      persistSheetsLocal();
+      await pushSheetToCloud(sheetObj);
+      showToast('Lámina guardada');
+    }
+
+    function openGalleryModal() {
+      renderGallery();
+      document.getElementById('galleryModal').classList.remove('hidden');
+    }
+
+    function closeGalleryModal() {
+      document.getElementById('galleryModal').classList.add('hidden');
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const empty = document.getElementById('galleryEmpty');
+      if (!state.sheets.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = state.sheets.map(s => `
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+          <div>
+            <img src="${escapeAttr(s.coloredImage || s.cleanSketch)}" alt="${escapeAttr(s.title)}" class="w-full h-36 object-contain bg-white rounded-xl border border-slate-700" />
+            <h3 class="font-bold text-sm text-white mt-2 truncate">${escapeHtml(s.title)}</h3>
+            <p class="text-[10px] text-slate-400">${s.updatedAt ? new Date(s.updatedAt).toLocaleDateString('es-ES') : ''}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="loadSavedSheet('${escapeAttr(s.id)}')" class="flex-1 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">
+              Abrir y colorear
+            </button>
+            <button type="button" onclick="deleteSavedSheet('${escapeAttr(s.id)}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadSavedSheet(id) {
+      const sheet = state.sheets.find(s => s.id === id);
+      if (!sheet) return;
+      state.currentSheetId = sheet.id;
+      state.sourcePhotoDataUrl = sheet.sourcePhoto || null;
+      state.cleanSketchDataUrl = sheet.cleanSketch;
+      state.palette = Array.isArray(sheet.palette) && sheet.palette.length ? sheet.palette : [...FALLBACK_PALETTE];
+      state.selectedColor = state.palette[0]?.hex || '#22c55e';
+      state.tipText = sheet.tip || '';
+
+      document.getElementById('sheetTitleInput').value = sheet.title;
+      if (state.sourcePhotoDataUrl) setSourcePhoto(state.sourcePhotoDataUrl);
+
+      await loadSketchOntoCanvas(sheet.cleanSketch, sheet.coloredImage || sheet.cleanSketch);
+      renderPalette();
+      closeGalleryModal();
+      openWorkspace(sheet.title, state.tipText);
+      showToast('Lámina cargada');
+    }
+
+    function deleteSavedSheet(id) {
+      state.sheets = state.sheets.filter(s => s.id !== id);
+      if (state.currentSheetId === id) state.currentSheetId = null;
+      persistSheetsLocal();
+      renderGallery();
+      showToast('Lámina eliminada');
+    }
+
+    function openConfigModal() {
+      document.getElementById('cfgGeminiKey').value = state.geminiKey;
+      document.getElementById('cfgApiBase').value = state.apiBase;
+      document.getElementById('cfgRoom').value = state.room;
+      document.getElementById('configModal').classList.remove('hidden');
+    }
+
+    function closeConfigModal() {
+      document.getElementById('configModal').classList.add('hidden');
+    }
+
+    async function saveConfig() {
+      state.geminiKey = document.getElementById('cfgGeminiKey').value.trim();
+      state.apiBase = document.getElementById('cfgApiBase').value.trim();
+      state.room = document.getElementById('cfgRoom').value.trim() || 'lucia-arte';
+      localStorage.setItem('bc_gemini_key', state.geminiKey);
+      localStorage.setItem('bc_api_base', state.apiBase);
+      localStorage.setItem('bc_room', state.room);
+      closeConfigModal();
+      await syncSheetsFromCloud(true);
+      showToast('Ajustes guardados');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    updateSavedBadge();
+    renderPalette();
+    syncSheetsFromCloud(false);
+  </script>
+</body>
+</html>
