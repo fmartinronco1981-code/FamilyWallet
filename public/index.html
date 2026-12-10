@@ -490,7 +490,10 @@
     }
 
     function getApiUrl(path) {
-      const base = state.apiBase.trim().replace(/\/$/, '');
+      const base = (state.apiBase || '').trim().replace(/\/$/, '');
+      if (base && (window.location.protocol === 'https:' || window.location.protocol === 'http:') && base.startsWith('http://') && window.location.hostname !== 'localhost') {
+        return path;
+      }
       return `${base}${path}`;
     }
 
@@ -542,9 +545,18 @@
     async function syncFromMongo(manual = false) {
       const badge = document.getElementById('syncBadge');
       const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
+      const url = getApiUrl(`/api/wallet/${room}`);
       try {
-        const res = await fetch(getApiUrl(`/api/wallet/${room}`));
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const res = await fetch(url);
+        if (!res.ok) {
+          let errBody = '';
+          try { errBody = await res.text(); } catch (_) {}
+          throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 60) : ''}`);
+        }
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('La ruta /api/wallet no devolvió JSON (revisa el backend en Vercel)');
+        }
         const data = await res.json();
 
         const beforeCount = state.documents.length;
@@ -575,8 +587,9 @@
           showToast(added > 0 ? `Sincronizado (+${added} doc(s) fusionados)` : 'Sincronizado sin pérdidas');
         }
       } catch (err) {
+        const reason = err && err.message ? err.message : 'Error de red';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local';
-        if (manual) showToast('Sin conexión al servidor API (modo local activo)');
+        if (manual) showToast(`Sin sync (${reason.slice(0, 75)})`);
       }
     }
 
@@ -590,7 +603,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(docObj)
         });
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         document.getElementById('syncBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Sync';
       } catch (e) {
         showToast('Guardado en local (pendiente de servidor MongoDB)');
