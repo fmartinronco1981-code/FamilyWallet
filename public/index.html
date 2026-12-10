@@ -464,6 +464,7 @@
       pin: localStorage.getItem('fw_pin') || '1234',
       members: JSON.parse(localStorage.getItem('fw_members') || 'null') || [...DEFAULT_MEMBERS],
       documents: JSON.parse(localStorage.getItem('fw_docs') || '[]'),
+      deletedIds: JSON.parse(localStorage.getItem('fw_deleted_ids') || '[]'),
       geminiKey: localStorage.getItem('fw_gemini_key') || '',
       apiBase: localStorage.getItem('fw_api_base') || '',
       familyRoom: localStorage.getItem('fw_family_room') || 'familia-martin',
@@ -493,6 +494,51 @@
       return `${base}${path}`;
     }
 
+    function persistLocalState() {
+      localStorage.setItem('fw_docs', JSON.stringify(state.documents));
+      localStorage.setItem('fw_deleted_ids', JSON.stringify(state.deletedIds));
+      localStorage.setItem('fw_members', JSON.stringify(state.members));
+    }
+
+    function mergeDocumentsById(localDocs, remoteDocs, deletedIds = []) {
+      const deletedSet = new Set(deletedIds || []);
+      const map = new Map();
+
+      (remoteDocs || []).forEach(doc => {
+        if (!doc || !doc.id) return;
+        map.set(doc.id, { ...doc, updatedAt: Number(doc.updatedAt) || 0 });
+      });
+
+      (localDocs || []).forEach(doc => {
+        if (!doc || !doc.id) return;
+        const localDoc = { ...doc, updatedAt: Number(doc.updatedAt) || 0 };
+        const existing = map.get(doc.id);
+        if (!existing) {
+          if (!deletedSet.has(doc.id)) {
+            map.set(doc.id, localDoc);
+          }
+        } else if (localDoc.updatedAt >= existing.updatedAt) {
+          map.set(doc.id, localDoc);
+        }
+      });
+
+      return Array.from(map.values()).sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+    }
+
+    async function pushMergedToMongo(room, mergedDocs, mergedMembers) {
+      try {
+        await fetch(getApiUrl(`/api/wallet/${room}/sync-bulk`), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            documents: mergedDocs,
+            members: mergedMembers,
+            geminiKey: state.geminiKey
+          })
+        });
+      } catch (e) {}
+    }
+
     async function syncFromMongo(manual = false) {
       const badge = document.getElementById('syncBadge');
       const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
@@ -500,22 +546,34 @@
         const res = await fetch(getApiUrl(`/api/wallet/${room}`));
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        if (Array.isArray(data.documents)) {
-          state.documents = data.documents;
-          localStorage.setItem('fw_docs', JSON.stringify(state.documents));
-        }
-        if (Array.isArray(data.members) && data.members.length > 0) {
-          state.members = data.members;
-          localStorage.setItem('fw_members', JSON.stringify(state.members));
-        }
+
+        const beforeCount = state.documents.length;
+        const remoteDocs = Array.isArray(data.documents) ? data.documents : [];
+        const mergedDocs = mergeDocumentsById(state.documents, remoteDocs, state.deletedIds);
+        const mergedMembers = Array.from(new Set([
+          ...(Array.isArray(data.members) ? data.members : []),
+          ...(state.members || [])
+        ])).filter(Boolean);
+
+        state.documents = mergedDocs;
+        if (mergedMembers.length > 0) state.members = mergedMembers;
         if (data.geminiKey && !state.geminiKey) {
           state.geminiKey = data.geminiKey;
           localStorage.setItem('fw_gemini_key', state.geminiKey);
         }
+
+        persistLocalState();
+        if (mergedDocs.length !== remoteDocs.length || state.deletedIds.length > 0) {
+          await pushMergedToMongo(room, state.documents, state.members);
+        }
+
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Sync';
         renderTabs();
         renderDocuments();
-        if (manual) showToast('Sincronizado con MongoDB');
+        if (manual) {
+          const added = Math.max(0, state.documents.length - beforeCount);
+          showToast(added > 0 ? `Sincronizado (+${added} doc(s) fusionados)` : 'Sincronizado sin pérdidas');
+        }
       } catch (err) {
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local';
         if (manual) showToast('Sin conexión al servidor API (modo local activo)');
@@ -523,7 +581,8 @@
     }
 
     async function saveDocToMongo(docObj) {
-      localStorage.setItem('fw_docs', JSON.stringify(state.documents));
+      state.deletedIds = state.deletedIds.filter(x => x !== docObj.id);
+      persistLocalState();
       const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
       try {
         const res = await fetch(getApiUrl(`/api/wallet/${room}/doc`), {
@@ -539,7 +598,8 @@
     }
 
     async function deleteDocFromMongo(id) {
-      localStorage.setItem('fw_docs', JSON.stringify(state.documents));
+      if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
+      persistLocalState();
       const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
       try {
         await fetch(getApiUrl(`/api/wallet/${room}/doc/${encodeURIComponent(id)}`), { method: 'DELETE' });
@@ -547,7 +607,7 @@
     }
 
     async function saveConfigToMongo() {
-      localStorage.setItem('fw_members', JSON.stringify(state.members));
+      persistLocalState();
       const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
       try {
         await fetch(getApiUrl(`/api/wallet/${room}/config`), {
@@ -1253,18 +1313,16 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (Array.isArray(parsed.documents)) {
-            state.documents = parsed.documents;
-            if (Array.isArray(parsed.members)) state.members = parsed.members;
-            localStorage.setItem('fw_docs', JSON.stringify(state.documents));
-            localStorage.setItem('fw_members', JSON.stringify(state.members));
+            state.deletedIds = [];
+            state.documents = mergeDocumentsById(state.documents, parsed.documents, []);
+            if (Array.isArray(parsed.members)) {
+              state.members = Array.from(new Set([...state.members, ...parsed.members]));
+            }
+            persistLocalState();
             const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
-            await fetch(getApiUrl(`/api/wallet/${room}/sync-bulk`), {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ documents: state.documents, members: state.members, geminiKey: state.geminiKey })
-            }).catch(() => {});
+            await pushMergedToMongo(room, state.documents, state.members);
             renderTabs(); renderDocuments(); closeSettingsModal();
-            showToast('Copia de seguridad restaurada');
+            showToast('Copia de seguridad fusionada y restaurada');
           }
         } catch (err) { showToast('Archivo no válido'); }
       };
