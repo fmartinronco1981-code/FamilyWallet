@@ -86,10 +86,10 @@
       <button onclick="backspacePin()" class="h-16 rounded-2xl bg-slate-900 text-lg text-slate-400 active:text-white"><i class="fa-solid fa-delete-left"></i></button>
     </div>
     <p id="pinError" class="text-xs text-rose-400 mt-4 h-4"></p>
-    <a href="/boceto.html" class="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs font-semibold transition">
+    <button type="button" id="openBocetoPinBtn" onclick="goToBoceto()" class="mt-5 relative z-10 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 text-xs font-semibold cursor-pointer transition">
       <i class="fa-solid fa-paintbrush"></i>
       Boceto y Color
-    </a>
+    </button>
   </div>
 
   <!-- CABECERA FIJA ARRIBA HASTA CATEGORÍAS -->
@@ -1537,11 +1537,25 @@
       showToast('Enviada: refresca o abre en la tablet');
     }
 
+    function goToBoceto() {
+      try {
+        window.location.assign('/boceto.html');
+      } catch (e) {
+        window.location.href = '/boceto.html';
+      }
+    }
+
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         syncFromMongo(false);
       }
     });
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncFromMongo(false);
+      }
+    }, 8000);
 
     renderTabs();
     renderDocuments();
