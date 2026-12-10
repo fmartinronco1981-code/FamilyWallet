@@ -86,6 +86,10 @@
       <button onclick="backspacePin()" class="h-16 rounded-2xl bg-slate-900 text-lg text-slate-400 active:text-white"><i class="fa-solid fa-delete-left"></i></button>
     </div>
     <p id="pinError" class="text-xs text-rose-400 mt-4 h-4"></p>
+    <a href="/boceto.html" class="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs font-semibold transition">
+      <i class="fa-solid fa-paintbrush"></i>
+      Boceto y Color
+    </a>
   </div>
 
   <!-- CABECERA FIJA ARRIBA HASTA CATEGORÍAS -->
@@ -108,6 +112,10 @@
         </div>
 
         <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="openQuickCaptureModal()" title="Enviar captura desde móvil a la bóveda" class="h-8 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center justify-center gap-1 transition">
+            <i class="fa-solid fa-camera text-xs"></i>
+            <span class="hidden sm:inline">Captura</span>
+          </button>
           <button onclick="syncFromMongo(true)" title="Refrescar desde MongoDB" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
             <i class="fa-solid fa-arrows-rotate text-xs"></i>
           </button>
@@ -380,6 +388,61 @@
               <i class="fa-solid fa-trash"></i> Borrar
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ENVÍO RÁPIDO DE CAPTURA / FOTO -->
+  <div id="quickCaptureModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div>
+            <h2 class="font-bold text-base text-white">Enviar captura a la bóveda</h2>
+            <p class="text-[11px] text-slate-400">Sube o haz foto aquí y sincroniza en la tablet</p>
+          </div>
+          <button type="button" onclick="closeQuickCaptureModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div id="quickPreviewBox" class="hidden relative">
+          <img id="quickPreviewImg" class="w-full h-44 object-contain rounded-2xl border border-slate-700 bg-slate-950" />
+          <div id="quickPreviewPdf" class="hidden w-full h-32 rounded-2xl bg-slate-950 border border-slate-700 flex flex-col items-center justify-center text-rose-400">
+            <i class="fa-solid fa-file-pdf text-2xl"></i>
+            <span id="quickPreviewPdfName" class="text-xs text-slate-300 mt-1 px-3 truncate max-w-full">PDF</span>
+          </div>
+          <button type="button" onclick="clearQuickCapture()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center shadow">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-camera"></i> Hacer foto
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleQuickCaptureSelect(event)" />
+          </label>
+          <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-image"></i> Captura / Galería
+            <input type="file" accept="image/*,.heic,.heif,application/pdf" class="hidden" onchange="handleQuickCaptureSelect(event)" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Miembro</label>
+            <select id="quickMember" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Título rápido</label>
+            <input id="quickTitle" type="text" placeholder="Captura móvil" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" onclick="closeQuickCaptureModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs">Cancelar</button>
+          <button type="button" id="quickSendBtn" onclick="sendQuickCapture()" class="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-xs shadow-lg">Mandar a tablet</button>
         </div>
       </div>
     </div>
@@ -1372,6 +1435,113 @@
     }
     function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function escapeAttr(str) { return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+    state.tempQuick = null;
+
+    function openQuickCaptureModal() {
+      const sel = document.getElementById('quickMember');
+      sel.innerHTML = state.members.map(m => `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`).join('');
+      if (state.selectedMember !== 'Todos') sel.value = state.selectedMember;
+      document.getElementById('quickTitle').value = '';
+      clearQuickCapture();
+      document.getElementById('quickCaptureModal').classList.remove('hidden');
+    }
+
+    function closeQuickCaptureModal() {
+      document.getElementById('quickCaptureModal').classList.add('hidden');
+    }
+
+    function clearQuickCapture() {
+      state.tempQuick = null;
+      document.getElementById('quickPreviewBox').classList.add('hidden');
+      document.getElementById('quickPreviewImg').classList.add('hidden');
+      document.getElementById('quickPreviewPdf').classList.add('hidden');
+    }
+
+    function setQuickCapturePreview(attObj) {
+      state.tempQuick = attObj;
+      document.getElementById('quickPreviewBox').classList.remove('hidden');
+      if (attObj.isPdf) {
+        document.getElementById('quickPreviewImg').classList.add('hidden');
+        document.getElementById('quickPreviewPdf').classList.remove('hidden');
+        document.getElementById('quickPreviewPdfName').textContent = attObj.name;
+      } else {
+        document.getElementById('quickPreviewPdf').classList.add('hidden');
+        const img = document.getElementById('quickPreviewImg');
+        img.src = attObj.data;
+        img.classList.remove('hidden');
+      }
+    }
+
+    async function handleQuickCaptureSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (event.target) event.target.value = '';
+      if (!file) return;
+      try {
+        if (isLikelyPdfFile(file)) {
+          if (file.size > 4 * 1024 * 1024) {
+            showToast('El PDF supera los 4 MB.');
+            return;
+          }
+          const dataUrl = await fileToDataUrl(file);
+          setQuickCapturePreview({ isPdf: true, name: file.name || 'captura.pdf', data: dataUrl });
+          showToast('PDF listo');
+          return;
+        }
+        if (isLikelyImageFile(file)) {
+          showToast('Preparando captura...');
+          const compressed = await compressImage(file, 1280, 0.74, 650 * 1024);
+          setQuickCapturePreview({ isPdf: false, name: file.name || 'captura.jpg', data: compressed });
+          showToast('Captura lista');
+          return;
+        }
+        showToast('Formato no compatible');
+      } catch (err) {
+        showToast((err && err.message ? err.message : 'Error al cargar').slice(0, 75));
+      }
+    }
+
+    async function sendQuickCapture() {
+      if (!state.tempQuick) {
+        showToast('Selecciona o haz una captura primero');
+        return;
+      }
+      const btn = document.getElementById('quickSendBtn');
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+
+      const now = new Date();
+      const timeTag = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      const customTitle = document.getElementById('quickTitle').value.trim();
+      const docObj = {
+        id: 'doc_' + Date.now(),
+        member: document.getElementById('quickMember').value || state.members[0] || 'Papá',
+        category: 'Otros',
+        title: customTitle || `Captura ${timeTag}`,
+        number: '',
+        expiry: '',
+        phone: '',
+        notes: 'Enviada desde móvil para ver en la tablet',
+        front: state.tempQuick,
+        back: null,
+        updatedAt: Date.now()
+      };
+
+      state.documents.unshift(docObj);
+      await saveDocToMongo(docObj);
+      btn.disabled = false;
+      btn.textContent = 'Mandar a tablet';
+      closeQuickCaptureModal();
+      renderTabs();
+      renderDocuments();
+      showToast('Enviada: refresca o abre en la tablet');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncFromMongo(false);
+      }
+    });
 
     renderTabs();
     renderDocuments();
