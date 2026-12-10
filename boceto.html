@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Boceto y Color</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    #drawCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      background-color: #ffffff;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden bg-slate-900">
+
+  <!-- BARRA SUPERIOR -->
+  <header class="shrink-0 z-20 bg-slate-900 border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <a href="/index.html" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+        <i class="fa-solid fa-arrow-left"></i> Wallet
+      </a>
+      <span class="text-sm font-bold text-white truncate">Boceto y Color</span>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" onclick="undoStroke()" id="undoBtn" title="Deshacer" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 flex items-center justify-center">
+        <i class="fa-solid fa-rotate-left text-sm"></i>
+      </button>
+      <button type="button" onclick="clearCanvasConfirm()" title="Borrar todo" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-950 text-rose-300 flex items-center justify-center">
+        <i class="fa-solid fa-trash text-sm"></i>
+      </button>
+      <button type="button" onclick="downloadDrawing()" title="Guardar imagen" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+        <i class="fa-solid fa-download"></i> Guardar
+      </button>
+    </div>
+  </header>
+
+  <!-- LIENZO PRINCIPAL -->
+  <main class="relative flex-1 w-full overflow-hidden bg-slate-950 p-2">
+    <div class="w-full h-full rounded-2xl overflow-hidden shadow-2xl border border-slate-800 bg-white relative">
+      <canvas id="drawCanvas"></canvas>
+    </div>
+  </main>
+
+  <!-- BARRA INFERIOR DE HERRAMIENTAS Y COLORES -->
+  <footer class="shrink-0 z-20 bg-slate-900 border-t border-slate-800 px-3 py-2 space-y-2">
+    <!-- HERRAMIENTAS Y GROSOR -->
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="toolPen" onclick="setTool('pen')" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-pen"></i> Rotulador
+        </button>
+        <button type="button" id="toolMarker" onclick="setTool('marker')" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-paintbrush"></i> Pincel
+        </button>
+        <button type="button" id="toolEraser" onclick="setTool('eraser')" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-eraser"></i> Goma
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-slate-800/90 px-2.5 py-1.5 rounded-xl">
+        <button type="button" onclick="setSize(4)" data-size="4" class="size-btn w-6 h-6 rounded-full bg-slate-700 flex items-center justify-center" title="Fino">
+          <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+        </button>
+        <button type="button" onclick="setSize(10)" data-size="10" class="size-btn w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center" title="Medio">
+          <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+        </button>
+        <button type="button" onclick="setSize(22)" data-size="22" class="size-btn w-6 h-6 rounded-full bg-slate-700 flex items-center justify-center" title="Grueso">
+          <span class="w-4 h-4 rounded-full bg-white"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PALETA DE COLORES -->
+    <div id="palette" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+  </footer>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-700 text-white text-xs font-medium px-4 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const COLORS = [
+      '#ef4444', // rojo
+      '#f97316', // naranja
+      '#eab308', // amarillo
+      '#22c55e', // verde
+      '#06b6d4', // cian
+      '#3b82f6', // azul
+      '#8b5cf6', // morado
+      '#ec4899', // rosa
+      '#78350f', // marrón
+      '#111827'  // negro
+    ];
+
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: false });
+
+    let currentColor = COLORS[0];
+    let currentSize = 10;
+    let currentTool = 'pen'; // 'pen' | 'marker' | 'eraser'
+    let drawing = false;
+    let lastPoint = null;
+    let history = [];
+    const MAX_HISTORY = 25;
+
+    function initPalette() {
+      const container = document.getElementById('palette');
+      container.innerHTML = COLORS.map(hex => {
+        const active = hex === currentColor && currentTool !== 'eraser';
+        return `
+          <button type="button"
+            onclick="selectColor('${hex}')"
+            data-color="${hex}"
+            style="background-color: ${hex};"
+            class="color-btn w-9 h-9 rounded-full shrink-0 border-2 transition-transform ${active ? 'border-white scale-110 ring-2 ring-cyan-400' : 'border-slate-700'}">
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectColor(hex) {
+      currentColor = hex;
+      if (currentTool === 'eraser') setTool('pen');
+      updateColorButtons();
+    }
+
+    function updateColorButtons() {
+      document.querySelectorAll('.color-btn').forEach(btn => {
+        const isSel = btn.dataset.color === currentColor && currentTool !== 'eraser';
+        btn.classList.toggle('border-white', isSel);
+        btn.classList.toggle('scale-110', isSel);
+        btn.classList.toggle('ring-2', isSel);
+        btn.classList.toggle('ring-cyan-400', isSel);
+        btn.classList.toggle('border-slate-700', !isSel);
+      });
+    }
+
+    function setTool(tool) {
+      currentTool = tool;
+      ['pen', 'marker', 'eraser'].forEach(t => {
+        const el = document.getElementById('tool' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (!el) return;
+        const active = t === tool;
+        el.classList.toggle('bg-indigo-600', active);
+        el.classList.toggle('text-white', active);
+        el.classList.toggle('font-bold', active);
+        el.classList.toggle('bg-slate-800', !active);
+        el.classList.toggle('text-slate-300', !active);
+        el.classList.toggle('font-semibold', !active);
+      });
+      updateColorButtons();
+    }
+
+    function setSize(size) {
+      currentSize = size;
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        const active = Number(btn.dataset.size) === size;
+        btn.classList.toggle('bg-indigo-600', active);
+        btn.classList.toggle('bg-slate-700', !active);
+      });
+    }
+
+    function saveSnapshot() {
+      try {
+        const snap = canvas.toDataURL('image/png');
+        history.push(snap);
+        if (history.length > MAX_HISTORY) history.shift();
+        updateUndoButton();
+      } catch (e) {}
+    }
+
+    function undoStroke() {
+      if (history.length <= 1) {
+        fillWhite();
+        history = [canvas.toDataURL('image/png')];
+        updateUndoButton();
+        return;
+      }
+      history.pop();
+      const prevData = history[history.length - 1];
+      const img = new Image();
+      img.onload = () => {
+        fillWhite();
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        updateUndoButton();
+      };
+      img.src = prevData;
+    }
+
+    function updateUndoButton() {
+      document.getElementById('undoBtn').disabled = history.length <= 1;
+    }
+
+    function fillWhite() {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    function resizeCanvasPreserve() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(1, Math.round(rect.width * dpr));
+      const targetH = Math.max(1, Math.round(rect.height * dpr));
+
+      if (canvas.width === targetW && canvas.height === targetH) return;
+
+      let previous = null;
+      if (canvas.width > 0 && canvas.height > 0) {
+        previous = document.createElement('canvas');
+        previous.width = canvas.width;
+        previous.height = canvas.height;
+        previous.getContext('2d').drawImage(canvas, 0, 0);
+      }
+
+      canvas.width = targetW;
+      canvas.height = targetH;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      fillWhite();
+      if (previous) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(previous, 0, 0, previous.width, previous.height, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      } else if (history.length === 0) {
+        saveSnapshot();
+      }
+    }
+
+    function getCanvasPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    function configureStroke() {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (currentTool === 'eraser') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = currentSize * 1.8;
+      } else if (currentTool === 'marker') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = currentColor;
+        ctx.lineWidth = currentSize * 1.5;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = currentColor;
+        ctx.lineWidth = currentSize;
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      drawing = true;
+      const pt = getCanvasPoint(e);
+      lastPoint = pt;
+      configureStroke();
+
+      ctx.beginPath();
+      ctx.moveTo(pt.x, pt.y);
+      ctx.lineTo(pt.x + 0.01, pt.y + 0.01);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drawing || !lastPoint) return;
+      e.preventDefault();
+      const pt = getCanvasPoint(e);
+      configureStroke();
+      ctx.beginPath();
+      ctx.moveTo(lastPoint.x, lastPoint.y);
+      ctx.lineTo(pt.x, pt.y);
+      ctx.stroke();
+      lastPoint = pt;
+    });
+
+    function finishStroke(e) {
+      if (!drawing) return;
+      drawing = false;
+      lastPoint = null;
+      if (e && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+        try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      saveSnapshot();
+    }
+
+    canvas.addEventListener('pointerup', finishStroke);
+    canvas.addEventListener('pointercancel', finishStroke);
+
+    function clearCanvasConfirm() {
+      if (!confirm('¿Borrar todo el dibujo?')) return;
+      fillWhite();
+      saveSnapshot();
+      showToast('Lienzo limpio');
+    }
+
+    function downloadDrawing() {
+      try {
+        const link = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 10);
+        link.download = `boceto-${stamp}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Dibujo guardado');
+      } catch (e) {
+        showToast('No se pudo guardar la imagen');
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    window.addEventListener('resize', resizeCanvasPreserve);
+    initPalette();
+    setSize(10);
+    resizeCanvasPreserve();
+    updateUndoButton();
+  </script>
+</body>
+</html>
