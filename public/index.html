@@ -3,881 +3,1136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Family Wallet</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Family Wallet — Bóveda Documental Familiar</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    :root { --bg-app: #0f172a; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html, body {
-      max-width: 100vw;
+      max-width: 100%;
       overflow-x: hidden;
     }
+    body {
+      background-color: var(--bg-app);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .wallet-card { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .wallet-card:active { transform: scale(0.985); }
+    .masked-text { filter: blur(6px); user-select: none; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen w-full overflow-x-hidden">
-  <!-- Pantalla de bloqueo PIN -->
-  <div id="lockScreen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
-      <div class="text-center space-y-1">
-        <div class="text-2xl font-bold tracking-tight">Family Wallet</div>
-        <p id="lockSubtitle" class="text-xs text-slate-400">Introduce tu PIN para desbloquear la bóveda</p>
+<body class="min-h-screen pb-24">
+
+  <!-- PANTALLA DE BLOQUEO PIN -->
+  <div id="pinScreen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6">
+    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 mb-4">
+      <i class="fa-solid fa-wallet text-2xl text-white"></i>
+    </div>
+    <h1 class="text-xl font-bold tracking-tight text-white">Family Wallet</h1>
+    <p class="text-sm text-slate-400 mt-1 text-center">Introduce tu PIN de acceso familiar</p>
+
+    <div class="flex gap-4 my-7" id="pinDots">
+      <div class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></div>
+      <div class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></div>
+      <div class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></div>
+      <div class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 max-w-[260px] w-full">
+      <button onclick="pressPin('1')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">1</button>
+      <button onclick="pressPin('2')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">2</button>
+      <button onclick="pressPin('3')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">3</button>
+      <button onclick="pressPin('4')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">4</button>
+      <button onclick="pressPin('5')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">5</button>
+      <button onclick="pressPin('6')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">6</button>
+      <button onclick="pressPin('7')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">7</button>
+      <button onclick="pressPin('8')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">8</button>
+      <button onclick="pressPin('9')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">9</button>
+      <button onclick="clearPin()" class="h-16 rounded-2xl bg-slate-900 text-sm font-medium text-slate-400 active:text-white">Borrar</button>
+      <button onclick="pressPin('0')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">0</button>
+      <button onclick="backspacePin()" class="h-16 rounded-2xl bg-slate-900 text-lg text-slate-400 active:text-white"><i class="fa-solid fa-delete-left"></i></button>
+    </div>
+    <p id="pinError" class="text-xs text-rose-400 mt-4 h-4"></p>
+  </div>
+
+  <!-- CABECERA STICKY -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2 shadow-lg">
+    <div class="max-w-2xl mx-auto min-w-0">
+      <div class="flex items-center justify-between gap-1.5 mb-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow shrink-0">
+            <i class="fa-solid fa-wallet text-white text-xs sm:text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h1 class="font-bold text-sm sm:text-base leading-tight text-white truncate">Wallet</h1>
+              <span id="syncBadge" class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sync
+              </span>
+            </div>
+            <p id="docCounter" class="text-[10px] sm:text-[11px] text-slate-400 truncate">0 docs</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="syncFromMongo(true)" title="Refrescar desde MongoDB" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+            <i class="fa-solid fa-arrows-rotate text-xs"></i>
+          </button>
+          <button onclick="togglePrivacyMode()" id="privacyBtn" title="Ocultar/Mostrar datos" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+            <i class="fa-solid fa-eye text-xs"></i>
+          </button>
+          <button onclick="toggleMultiShareMode()" id="packBtn" title="Seleccionar varios para compartir" class="w-8 h-8 sm:w-auto sm:px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium flex items-center justify-center gap-1 transition">
+            <i class="fa-solid fa-share-nodes text-cyan-400 text-xs"></i>
+            <span class="hidden sm:inline">Pack</span>
+          </button>
+          <button onclick="openSettingsModal()" title="Ajustes" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+            <i class="fa-solid fa-gear text-xs"></i>
+          </button>
+          <button onclick="lockApp()" title="Bloquear" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 flex items-center justify-center transition">
+            <i class="fa-solid fa-lock text-xs"></i>
+          </button>
+        </div>
       </div>
 
-      <input
-        id="pinInput"
-        type="password"
-        inputmode="numeric"
-        maxlength="12"
-        placeholder="PIN"
-        class="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 outline-none rounded-xl px-4 py-3 text-center text-lg tracking-widest"
-      />
+      <!-- BUSCADOR -->
+      <div class="relative mb-2">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input id="searchInput" type="text" oninput="renderDocuments()" placeholder="Buscar DNI, pasaporte, SIP, póliza, nota..." class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-8 pr-8 py-1.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
 
-      <p id="lockError" class="hidden text-xs text-red-400 text-center"></p>
+      <!-- FILTRO MIEMBROS -->
+      <div id="memberTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
 
-      <button
-        id="btnUnlock"
-        type="button"
-        class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3 rounded-xl text-sm transition"
-      >
-        Entrar
-      </button>
+      <!-- FILTRO CATEGORÍAS -->
+      <div id="categoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+    </div>
+  </header>
 
-      <button
-        id="btnResetPin"
-        type="button"
-        class="w-full text-xs text-slate-500 hover:text-slate-300 py-1 transition"
-      >
-        Restablecer PIN local
-      </button>
+  <!-- BARRA MODO PACK COMPARTIR -->
+  <div id="packBar" class="hidden sticky top-[146px] z-20 bg-indigo-600 text-white px-4 py-2.5 shadow-lg">
+    <div class="max-w-2xl mx-auto flex items-center justify-between">
+      <div class="text-xs font-medium">
+        <span id="packCount" class="font-bold text-sm">0</span> seleccionados para compartir
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="shareSelectedPack()" class="px-3 py-1.5 rounded-lg bg-white text-indigo-700 font-semibold text-xs shadow flex items-center gap-1.5">
+          <i class="fa-solid fa-paper-plane"></i> Enviar Pack
+        </button>
+        <button onclick="toggleMultiShareMode(false)" class="px-2 py-1.5 rounded-lg bg-indigo-700 text-white text-xs">
+          Cancelar
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Aplicación principal -->
-  <div id="appShell" class="hidden w-full max-w-4xl mx-auto px-3 py-4 space-y-4">
-    <!-- Cabecera móvil sin desbordamiento -->
-    <header class="w-full bg-slate-900 border border-slate-800 rounded-2xl px-3 py-3 flex items-center justify-between gap-2">
-      <div class="min-w-0 flex items-center gap-2">
-        <span class="font-bold text-sm sm:text-base truncate">Family Wallet</span>
-        <span
-          id="syncStatusBadge"
-          class="shrink-0 inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30"
-        >
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="syncLabel">Local</span>
-        </span>
+  <!-- LISTADO DE TARJETAS WALLET -->
+  <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-4">
+    <div id="expiryBanner" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-triangle-exclamation text-amber-400 text-base"></i>
+        <p id="expiryBannerText" class="text-xs text-amber-200 font-medium"></p>
       </div>
+      <button onclick="filterExpiringOnly()" id="expiryFilterBtn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 whitespace-nowrap">
+        Ver
+      </button>
+    </div>
 
-      <div class="shrink-0 flex items-center gap-1.5">
-        <button
-          id="btnRefresh"
-          type="button"
-          title="Sincronizar ahora"
-          class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-2 rounded-xl text-xs font-medium transition"
-        >
-          🔄
-        </button>
-        <button
-          id="btnNewDoc"
-          type="button"
-          title="Nuevo documento"
-          class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-2 rounded-xl text-xs font-semibold transition"
-        >
-          +
-        </button>
-        <button
-          id="btnSettings"
-          type="button"
-          title="Ajustes"
-          class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-2 rounded-xl text-xs font-medium transition"
-        >
-          ⚙️
-        </button>
-        <button
-          id="btnLockApp"
-          type="button"
-          title="Bloquear"
-          class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-2 rounded-xl text-xs font-medium transition"
-        >
-          🔒
-        </button>
+    <div id="documentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+    <div id="emptyState" class="hidden text-center py-16 px-4">
+      <div class="w-16 h-16 rounded-2xl bg-slate-800/80 mx-auto flex items-center justify-center text-slate-500 text-2xl mb-3">
+        <i class="fa-regular fa-folder-open"></i>
       </div>
-    </header>
+      <h3 class="text-base font-semibold text-slate-200">No hay documentos aquí</h3>
+      <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">Pulsa el botón + para hacer una foto o importar un PDF/imagen desde tu móvil o Google Drive.</p>
+    </div>
+  </main>
 
-    <!-- Filtros y búsqueda -->
-    <section class="w-full bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <input
-          id="searchInput"
-          type="search"
-          placeholder="Buscar documento, número o nota..."
-          class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 outline-none rounded-xl px-3 py-2 text-sm"
-        />
+  <!-- BOTÓN FLOTANTE AÑADIR -->
+  <button onclick="openEditorModal()" class="fixed bottom-6 right-5 z-30 w-14 h-14 rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-xl shadow-indigo-500/30 flex items-center justify-center text-2xl active:scale-95 transition">
+    <i class="fa-solid fa-plus"></i>
+  </button>
 
-        <select
-          id="filterMember"
-          class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 outline-none rounded-xl px-3 py-2 text-sm"
-        >
-          <option value="Todos">Todos los miembros</option>
-          <option value="Francisco">Francisco</option>
-          <option value="Pareja">Pareja</option>
-          <option value="Lucía">Lucía</option>
-          <option value="Compartido">Compartido</option>
-        </select>
-
-        <select
-          id="filterCategory"
-          class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 outline-none rounded-xl px-3 py-2 text-sm"
-        >
-          <option value="Todas">Todas las categorías</option>
-          <option value="DNI / Identidad">DNI / Identidad</option>
-          <option value="Pasaporte">Pasaporte</option>
-          <option value="Permiso de conducir">Permiso de conducir</option>
-          <option value="Salud / Seguros">Salud / Seguros</option>
-          <option value="Viajes / Otros">Viajes / Otros</option>
-        </select>
-      </div>
-
-      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
-        <span id="docCountText">0 documentos</span>
-        <span id="roomDisplayText" class="truncate max-w-[60%]">Bóveda: familia-martin</span>
-      </div>
-    </section>
-
-    <!-- Listado de documentos -->
-    <main id="docsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full"></main>
-
-    <!-- Formulario crear / editar documento -->
-    <section id="docModal" class="hidden fixed inset-0 z-40 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-      <div class="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-4 max-h-[92vh] overflow-y-auto">
-        <div class="flex items-center justify-between">
-          <h2 id="docModalTitle" class="font-semibold text-base">Nuevo documento</h2>
-          <button id="btnCloseDocModal" type="button" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">
-            Cerrar
+  <!-- MODAL AÑADIR / EDITAR DOCUMENTO -->
+  <div id="editorModal" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <h2 id="editorTitle" class="font-bold text-lg text-white">Nuevo Documento</h2>
+          <button onclick="closeEditorModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
 
-        <input id="docId" type="hidden" />
+        <form id="docForm" onsubmit="saveDocument(event)" class="space-y-4 mt-4">
+          <input type="hidden" id="docId" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Miembro</label>
-            <select id="docMember" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm">
-              <option value="Francisco">Francisco</option>
-              <option value="Pareja">Pareja</option>
-              <option value="Lucía">Lucía</option>
-              <option value="Compartido">Compartido</option>
-            </select>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-800/70 border border-dashed border-slate-600 rounded-2xl p-3 text-center relative">
+              <p class="text-[11px] font-semibold text-slate-300 mb-2">Cara 1 / Archivo *</p>
+              <div id="previewFrontBox" class="hidden mb-2 relative">
+                <img id="previewFrontImg" class="w-full h-24 object-cover rounded-xl border border-slate-700" />
+                <div id="previewFrontPdf" class="hidden w-full h-24 rounded-xl bg-slate-900 border border-slate-700 flex flex-col items-center justify-center text-rose-400">
+                  <i class="fa-solid fa-file-pdf text-2xl"></i>
+                  <span id="previewFrontPdfName" class="text-[10px] text-slate-300 mt-1 px-2 truncate max-w-full">PDF</span>
+                </div>
+                <button type="button" onclick="clearAttachment('front')" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center shadow">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label class="cursor-pointer py-1.5 px-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white text-xs font-medium flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-camera"></i> Cámara
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(event, 'front')" />
+                </label>
+                <label class="cursor-pointer py-1.5 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-folder-open"></i> Drive / Archivo
+                  <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleFileSelect(event, 'front')" />
+                </label>
+              </div>
+            </div>
+
+            <div class="bg-slate-800/70 border border-dashed border-slate-600 rounded-2xl p-3 text-center relative">
+              <p class="text-[11px] font-semibold text-slate-300 mb-2">Cara 2 / Reverso</p>
+              <div id="previewBackBox" class="hidden mb-2 relative">
+                <img id="previewBackImg" class="w-full h-24 object-cover rounded-xl border border-slate-700" />
+                <div id="previewBackPdf" class="hidden w-full h-24 rounded-xl bg-slate-900 border border-slate-700 flex flex-col items-center justify-center text-rose-400">
+                  <i class="fa-solid fa-file-pdf text-2xl"></i>
+                  <span id="previewBackPdfName" class="text-[10px] text-slate-300 mt-1 px-2 truncate max-w-full">PDF</span>
+                </div>
+                <button type="button" onclick="clearAttachment('back')" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center shadow">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label class="cursor-pointer py-1.5 px-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white text-xs font-medium flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-camera"></i> Cámara
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(event, 'back')" />
+                </label>
+                <label class="cursor-pointer py-1.5 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-folder-open"></i> Drive / Archivo
+                  <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleFileSelect(event, 'back')" />
+                </label>
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Categoría</label>
-            <select id="docCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm">
-              <option value="DNI / Identidad">DNI / Identidad</option>
-              <option value="Pasaporte">Pasaporte</option>
-              <option value="Permiso de conducir">Permiso de conducir</option>
-              <option value="Salud / Seguros">Salud / Seguros</option>
-              <option value="Viajes / Otros">Viajes / Otros</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Bloque de imágenes y lectura IA -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-indigo-300">Lectura automática con IA</span>
-            <button
-              id="btnReadAI"
-              type="button"
-              class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition"
-            >
-              Leer
+          <div class="flex items-center justify-between bg-gradient-to-r from-indigo-950 to-cyan-950 border border-indigo-500/40 rounded-2xl p-3">
+            <div class="min-w-0 pr-2">
+              <p class="text-xs font-semibold text-indigo-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles text-cyan-400"></i> Lectura automática con IA
+              </p>
+              <p id="aiStatusText" class="text-[11px] text-slate-400 break-words">Extrae número, caducidad y titular de la foto</p>
+            </div>
+            <button type="button" id="aiExtractBtn" onclick="extractWithGeminiAI()" class="shrink-0 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-bolt"></i> Leer
             </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Miembro *</label>
+              <select id="docMember" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Categoría *</label>
+              <select id="docCategory" required onchange="autoSuggestTitle()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Cara 1 / Archivo (imagen)</label>
-              <input
-                id="docFrontFile"
-                type="file"
-                accept="image/*"
-                class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-slate-100"
-              />
-              <img id="docFrontPreview" alt="Cara 1" class="hidden mt-2 w-full h-28 object-cover rounded-xl border border-slate-800" />
+              <label class="block text-xs font-medium text-slate-400 mb-1">Nombre del documento *</label>
+              <input id="docTitle" type="text" required placeholder="Ej. Tarjeta Seguridad Social" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
             </div>
-
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Cara 2 / Reverso (opcional)</label>
-              <input
-                id="docBackFile"
-                type="file"
-                accept="image/*"
-                class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-slate-100"
-              />
-              <img id="docBackPreview" alt="Cara 2" class="hidden mt-2 w-full h-28 object-cover rounded-xl border border-slate-800" />
+              <label class="block text-xs font-medium text-slate-400 mb-1">Nº Documento / SIP / Póliza</label>
+              <input id="docNumber" type="text" placeholder="Ej. 12345678Z" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-indigo-500" />
             </div>
           </div>
 
-          <p id="aiStatusLine" class="text-xs text-slate-400">Sube una imagen y pulsa Leer para rellenar los campos.</p>
-          <div id="aiErrorDetail" class="hidden text-xs bg-red-950/70 border border-red-700/60 text-red-200 rounded-xl p-2.5 break-words"></div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Nombre del documento</label>
-            <input id="docTitle" type="text" placeholder="Ej. DNI Francisco" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Fecha caducidad</label>
+              <input id="docExpiry" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Teléfono asistencia (opc.)</label>
+              <input id="docPhone" type="tel" placeholder="Ej. 900123456" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
           </div>
 
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Nº Documento</label>
-            <input id="docNumber" type="text" placeholder="Ej. 12345678A" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm" />
+            <label class="block text-xs font-medium text-slate-400 mb-1">Notas rápidas (Soporte DNI, Grupo sanguíneo, PIN...)</label>
+            <textarea id="docNotes" rows="2" placeholder="Datos extra útiles para copiar rápido..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
           </div>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Fecha caducidad</label>
-            <input id="docExpiry" type="text" placeholder="YYYY-MM-DD o DD/MM/YYYY" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm" />
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" onclick="closeEditorModal()" class="flex-1 py-3 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm">Cancelar</button>
+            <button type="submit" id="saveDocBtn" class="flex-2 w-2/3 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">Guardar en MongoDB</button>
           </div>
-
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Notas</label>
-            <input id="docNotes" type="text" placeholder="Observaciones" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm" />
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between gap-2 pt-2">
-          <button
-            id="btnDeleteDoc"
-            type="button"
-            class="hidden bg-red-950/80 hover:bg-red-900 text-red-200 border border-red-800/60 text-xs font-medium px-3.5 py-2.5 rounded-xl"
-          >
-            Eliminar
-          </button>
-
-          <button
-            id="btnSaveDoc"
-            type="button"
-            class="ml-auto bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl"
-          >
-            Guardar en MongoDB
-          </button>
-        </div>
+        </form>
       </div>
-    </section>
-
-    <!-- Panel de Ajustes -->
-    <section id="settingsModal" class="hidden fixed inset-0 z-40 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-      <div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-4 max-h-[92vh] overflow-y-auto">
-        <div class="flex items-center justify-between">
-          <h2 class="font-semibold text-base">Ajustes</h2>
-          <button id="btnCloseSettings" type="button" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">
-            Cerrar
-          </button>
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Bóveda Familiar</label>
-          <input id="settingRoom" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm" />
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Servidor API MongoDB Atlas (dejar vacío para usar este mismo dominio)</label>
-          <input id="settingApiBase" type="text" placeholder="" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm" />
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">API Key de Google Gemini (Lectura IA)</label>
-          <input id="settingGeminiKey" type="password" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm" />
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Cambiar PIN de acceso en este dispositivo</label>
-          <input id="settingNewPin" type="password" inputmode="numeric" placeholder="Dejar vacío para mantener el actual" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm" />
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button
-            id="btnSaveSettings"
-            type="button"
-            class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-4 py-2.5 rounded-xl"
-          >
-            Guardar Configuración
-          </button>
-        </div>
-      </div>
-    </section>
+    </div>
   </div>
 
-  <!-- Toast inferior -->
-  <div id="toastBox" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] bg-slate-800 border border-slate-700 text-slate-100 text-xs font-medium px-4 py-2.5 rounded-full shadow-lg text-center"></div>
+  <!-- MODAL VISOR DETALLE DE TARJETA -->
+  <div id="viewerModal" class="hidden fixed inset-0 z-40 bg-slate-950/90 backdrop-blur-md overflow-y-auto">
+    <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-xl rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+        <div id="viewerHeader" class="p-5 bg-gradient-to-r from-indigo-600 to-blue-700 text-white relative">
+          <div class="flex items-start justify-between">
+            <div>
+              <span id="viewerBadge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-black/25 mb-2"></span>
+              <h2 id="viewerTitle" class="text-xl font-bold leading-tight"></h2>
+              <p id="viewerMember" class="text-xs text-white/80 mt-0.5"></p>
+            </div>
+            <button onclick="closeViewerModal()" class="w-9 h-9 rounded-full bg-black/25 text-white flex items-center justify-center">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div id="viewerNumberBox" class="mt-4 bg-black/25 rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-white/70">Número / Identificador</p>
+              <p id="viewerNumber" class="text-lg font-mono font-bold tracking-wide select-all"></p>
+            </div>
+            <button onclick="copyViewerNumber()" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow flex items-center gap-1.5 active:scale-95 transition">
+              <i class="fa-regular fa-copy"></i> Copiar
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-800/80 rounded-2xl p-3">
+              <p class="text-[11px] text-slate-400">Caducidad</p>
+              <p id="viewerExpiry" class="text-sm font-semibold text-white mt-0.5">—</p>
+            </div>
+            <div id="viewerPhoneBox" class="bg-slate-800/80 rounded-2xl p-3 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] text-slate-400">Teléfono</p>
+                <p id="viewerPhone" class="text-sm font-semibold text-white mt-0.5">—</p>
+              </div>
+              <a id="viewerCallBtn" href="#" class="hidden w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shadow">
+                <i class="fa-solid fa-phone"></i>
+              </a>
+            </div>
+          </div>
+
+          <div id="viewerNotesBox" class="hidden bg-slate-800/80 rounded-2xl p-3">
+            <p class="text-[11px] text-slate-400 mb-1">Notas</p>
+            <p id="viewerNotes" class="text-sm text-slate-200 whitespace-pre-line"></p>
+          </div>
+
+          <div class="space-y-3" id="viewerAttachments"></div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+            <button onclick="shareCurrentDoc()" class="py-2.5 px-3 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-semibold text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-share-nodes"></i> Compartir
+            </button>
+            <button onclick="editCurrentDoc()" class="py-2.5 px-3 rounded-xl bg-slate-800 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-pen"></i> Editar
+            </button>
+            <button onclick="deleteCurrentDoc()" class="py-2.5 px-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-semibold text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-trash"></i> Borrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AJUSTES -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <h2 class="font-bold text-lg text-white">Ajustes y MongoDB</h2>
+          <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="bg-slate-800/60 rounded-2xl p-3.5 space-y-2.5">
+          <label class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-database"></i> Servidor API MongoDB Atlas
+          </label>
+          <input id="settingApiBase" type="text" placeholder="Vacío si usas el mismo dominio Vercel, o http://localhost:3000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+          <input id="settingFamilyRoom" type="text" placeholder="Bóveda Familiar (ej. familia-martin)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <p class="text-[11px] text-slate-400">Usa el mismo nombre de Bóveda Familiar en tu móvil y en el de tu mujer para compartir los documentos en MongoDB.</p>
+        </div>
+
+        <div class="bg-slate-800/60 rounded-2xl p-3.5 space-y-2">
+          <label class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> API Key de Google Gemini (Lectura IA)
+          </label>
+          <input id="settingGeminiKey" type="password" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+        </div>
+
+        <div class="bg-slate-800/60 rounded-2xl p-3.5 space-y-2">
+          <label class="text-xs font-bold text-slate-200">Miembros de la familia</label>
+          <div id="settingsMembersList" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-2 pt-1">
+            <input id="newMemberInput" type="text" placeholder="Añadir miembro..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white" />
+            <button type="button" onclick="addMember()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Añadir</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/60 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-200">PIN de acceso (4 dígitos)</p>
+            <p class="text-[11px] text-slate-400">Por defecto: 1234</p>
+          </div>
+          <input id="settingPin" type="text" maxlength="4" pattern="[0-9]{4}" placeholder="1234" class="w-24 text-center bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono tracking-widest" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-download"></i> Exportar Backup
+          </button>
+          <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-upload"></i> Importar Backup
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+          </label>
+        </div>
+
+        <button type="button" onclick="saveSettings()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">
+          Guardar Configuración
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-700 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script>
-    const CONFIG_KEY = 'family_wallet_cfg_v1';
-    const PIN_KEY = 'family_wallet_pin_v1';
-    const DOCS_CACHE_PREFIX = 'family_wallet_docs_v1_';
+    const DEFAULT_MEMBERS = ['Papá', 'Mamá', 'Lucía'];
+    const CATEGORIES = [
+      { id: 'DNI', label: 'DNI', icon: 'fa-id-card', gradient: 'from-blue-600 to-indigo-700' },
+      { id: 'Pasaporte', label: 'Pasaporte', icon: 'fa-passport', gradient: 'from-rose-700 to-red-900' },
+      { id: 'Carnet conducir', label: 'Carnet conducir', icon: 'fa-car', gradient: 'from-fuchsia-600 to-pink-700' },
+      { id: 'Salud', label: 'Salud', icon: 'fa-heart-pulse', gradient: 'from-emerald-600 to-teal-700' },
+      { id: 'Otros', label: 'Otros', icon: 'fa-folder-closed', gradient: 'from-amber-600 to-orange-700' }
+    ];
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
-    let documents = [];
-    let isOnlineSync = false;
-    let currentFrontBase64 = '';
-    let currentBackBase64 = '';
+    let state = {
+      pin: localStorage.getItem('fw_pin') || '1234',
+      members: JSON.parse(localStorage.getItem('fw_members') || 'null') || [...DEFAULT_MEMBERS],
+      documents: JSON.parse(localStorage.getItem('fw_docs') || '[]'),
+      geminiKey: localStorage.getItem('fw_gemini_key') || '',
+      apiBase: localStorage.getItem('fw_api_base') || '',
+      familyRoom: localStorage.getItem('fw_family_room') || 'familia-martin',
+      selectedMember: 'Todos',
+      selectedCategory: 'Todas',
+      privacyMode: false,
+      multiShareMode: false,
+      selectedPackIds: new Set(),
+      expiringOnly: false,
+      currentViewingId: null,
+      tempFront: null,
+      tempBack: null
+    };
 
-    function showToast(message) {
-      const toast = document.getElementById('toastBox');
-      toast.textContent = message;
-      toast.classList.remove('hidden');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3000);
+    let enteredPin = '';
+
+    function getApiUrl(path) {
+      const base = state.apiBase.trim().replace(/\/$/, '');
+      return `${base}${path}`;
     }
 
-    function setSyncState(synced) {
-      isOnlineSync = Boolean(synced);
-      const badge = document.getElementById('syncStatusBadge');
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncLabel');
-
-      if (isOnlineSync) {
-        badge.className = 'shrink-0 inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        label.textContent = 'Sync';
-      } else {
-        badge.className = 'shrink-0 inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        label.textContent = 'Local';
-      }
-    }
-
-    function getConfig() {
+    async function syncFromMongo(manual = false) {
+      const badge = document.getElementById('syncBadge');
+      const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
       try {
-        const raw = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
-        return {
-          room: (raw.room || 'familia-martin').trim() || 'familia-martin',
-          apiBase: (raw.apiBase || '').trim().replace(/\/+$/, ''),
-          geminiKey: (raw.geminiKey || '').trim()
-        };
-      } catch {
-        return { room: 'familia-martin', apiBase: '', geminiKey: '' };
-      }
-    }
-
-    function saveConfig(nextCfg) {
-      localStorage.setItem(CONFIG_KEY, JSON.stringify({
-        room: (nextCfg.room || 'familia-martin').trim() || 'familia-martin',
-        apiBase: (nextCfg.apiBase || '').trim().replace(/\/+$/, ''),
-        geminiKey: (nextCfg.geminiKey || '').trim()
-      }));
-      document.getElementById('roomDisplayText').textContent = `Bóveda: ${getConfig().room}`;
-    }
-
-    function loadLocalDocs(room) {
-      try {
-        const raw = JSON.parse(localStorage.getItem(DOCS_CACHE_PREFIX + room) || '[]');
-        return Array.isArray(raw) ? raw : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveLocalDocs(room, list) {
-      localStorage.setItem(DOCS_CACHE_PREFIX + room, JSON.stringify(Array.isArray(list) ? list : []));
-    }
-
-    async function fetchWalletPayload() {
-      const cfg = getConfig();
-      const url = `${cfg.apiBase}/api/wallet/${encodeURIComponent(cfg.room)}`;
-      const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const data = await res.json();
-      const list = Array.isArray(data) ? data : (Array.isArray(data.documents) ? data.documents : []);
-      return { list, serverGeminiKey: String(data.geminiKey || '').trim() };
-    }
-
-    async function syncDocuments(showFeedback = false) {
-      const cfg = getConfig();
-      document.getElementById('roomDisplayText').textContent = `Bóveda: ${cfg.room}`;
-
-      try {
-        const { list, serverGeminiKey } = await fetchWalletPayload();
-        documents = list;
-        saveLocalDocs(cfg.room, documents);
-        if (!cfg.geminiKey && serverGeminiKey) {
-          saveConfig({ ...cfg, geminiKey: serverGeminiKey });
+        const res = await fetch(getApiUrl(`/api/wallet/${room}`));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.documents)) {
+          state.documents = data.documents;
+          localStorage.setItem('fw_docs', JSON.stringify(state.documents));
         }
-        setSyncState(true);
+        if (Array.isArray(data.members) && data.members.length > 0) {
+          state.members = data.members;
+          localStorage.setItem('fw_members', JSON.stringify(state.members));
+        }
+        if (data.geminiKey && !state.geminiKey) {
+          state.geminiKey = data.geminiKey;
+          localStorage.setItem('fw_gemini_key', state.geminiKey);
+        }
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Sync';
+        renderTabs();
         renderDocuments();
-        if (showFeedback) showToast('Sincronizado con MongoDB Atlas');
-      } catch {
-        documents = loadLocalDocs(cfg.room);
-        setSyncState(false);
-        renderDocuments();
-        if (showFeedback) showToast('Sin conexión al servidor API (modo Local)');
+        if (manual) showToast('Sincronizado con MongoDB');
+      } catch (err) {
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local';
+        if (manual) showToast('Sin conexión al servidor API (modo local activo)');
       }
     }
 
-    async function persistDocuments(nextList) {
-      const cfg = getConfig();
-      documents = nextList;
-      saveLocalDocs(cfg.room, documents);
-      renderDocuments();
-
-      const url = `${cfg.apiBase}/api/wallet/${encodeURIComponent(cfg.room)}`;
+    async function saveDocToMongo(docObj) {
+      localStorage.setItem('fw_docs', JSON.stringify(state.documents));
+      const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
       try {
-        const res = await fetch(url, {
+        const res = await fetch(getApiUrl(`/api/wallet/${room}/doc`), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ documents: documents })
+          body: JSON.stringify(docObj)
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setSyncState(true);
-        showToast('Guardado en MongoDB');
-      } catch {
-        setSyncState(false);
-        showToast('Guardado en local (sin conexión API)');
+        if (!res.ok) throw new Error();
+        document.getElementById('syncBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Sync';
+      } catch (e) {
+        showToast('Guardado en local (pendiente de servidor MongoDB)');
       }
     }
 
-    function escapeHtml(value) {
-      return String(value || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    async function deleteDocFromMongo(id) {
+      localStorage.setItem('fw_docs', JSON.stringify(state.documents));
+      const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
+      try {
+        await fetch(getApiUrl(`/api/wallet/${room}/doc/${encodeURIComponent(id)}`), { method: 'DELETE' });
+      } catch (e) {}
+    }
+
+    async function saveConfigToMongo() {
+      localStorage.setItem('fw_members', JSON.stringify(state.members));
+      const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
+      try {
+        await fetch(getApiUrl(`/api/wallet/${room}/config`), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ members: state.members, geminiKey: state.geminiKey })
+        });
+      } catch (e) {}
+    }
+
+    function pressPin(digit) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += digit;
+      updatePinDots();
+      if (enteredPin.length === 4) {
+        if (enteredPin === state.pin) {
+          document.getElementById('pinScreen').classList.add('hidden');
+          enteredPin = '';
+          updatePinDots();
+        } else {
+          document.getElementById('pinError').textContent = 'PIN incorrecto';
+          setTimeout(() => {
+            enteredPin = '';
+            updatePinDots();
+            document.getElementById('pinError').textContent = '';
+          }, 700);
+        }
+      }
+    }
+    function backspacePin() { enteredPin = enteredPin.slice(0, -1); updatePinDots(); }
+    function clearPin() { enteredPin = ''; updatePinDots(); }
+    function updatePinDots() {
+      const dots = document.getElementById('pinDots').children;
+      for (let i = 0; i < 4; i++) {
+        if (i < enteredPin.length) {
+          dots[i].classList.add('bg-indigo-500', 'border-indigo-400', 'scale-110');
+          dots[i].classList.remove('border-slate-600');
+        } else {
+          dots[i].classList.remove('bg-indigo-500', 'border-indigo-400', 'scale-110');
+          dots[i].classList.add('border-slate-600');
+        }
+      }
+    }
+    function lockApp() {
+      enteredPin = '';
+      updatePinDots();
+      document.getElementById('pinScreen').classList.remove('hidden');
+    }
+
+    function renderTabs() {
+      const memberContainer = document.getElementById('memberTabs');
+      const allMembers = ['Todos', ...state.members];
+      memberContainer.innerHTML = allMembers.map(m => {
+        const active = state.selectedMember === m;
+        return `<button onclick="selectMember('${escapeAttr(m)}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition ${active ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(m)}</button>`;
+      }).join('');
+
+      const catContainer = document.getElementById('categoryTabs');
+      const allCats = [{ id: 'Todas', label: 'Todas', icon: 'fa-layer-group' }, ...CATEGORIES];
+      catContainer.innerHTML = allCats.map(c => {
+        const active = state.selectedCategory === c.id;
+        return `<button onclick="selectCategory('${c.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition ${active ? 'bg-slate-700 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-slate-200'}">
+          <i class="fa-solid ${c.icon}"></i> ${c.label}
+        </button>`;
+      }).join('');
+    }
+
+    function selectMember(m) { state.selectedMember = m; renderTabs(); renderDocuments(); }
+    function selectCategory(c) { state.selectedCategory = c; renderTabs(); renderDocuments(); }
+
+    function getExpiryStatus(expiryDateStr) {
+      if (!expiryDateStr) return null;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const exp = new Date(expiryDateStr);
+      const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) return { level: 'expired', label: 'Caducado', color: 'bg-rose-500 text-white' };
+      if (diffDays <= 180) return { level: 'warning', label: `Caduca en ${diffDays}d`, color: 'bg-amber-400 text-slate-950' };
+      return { level: 'ok', label: formatDateES(expiryDateStr), color: 'bg-black/25 text-white/90' };
+    }
+
+    function formatDateES(isoDate) {
+      if (!isoDate) return '—';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
     }
 
     function renderDocuments() {
-      const listEl = document.getElementById('docsList');
-      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const memberFilter = document.getElementById('filterMember').value;
-      const categoryFilter = document.getElementById('filterCategory').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
 
-      const filtered = documents.filter((doc) => {
-        if (memberFilter !== 'Todos' && doc.member !== memberFilter) return false;
-        if (categoryFilter !== 'Todas' && doc.category !== categoryFilter) return false;
-        if (!query) return true;
-        const haystack = `${doc.title || ''} ${doc.number || ''} ${doc.notes || ''} ${doc.member || ''} ${doc.category || ''}`.toLowerCase();
-        return haystack.includes(query);
+      const expiringDocs = state.documents.filter(d => {
+        const st = getExpiryStatus(d.expiry);
+        return st && (st.level === 'expired' || st.level === 'warning');
+      });
+      const banner = document.getElementById('expiryBanner');
+      if (expiringDocs.length > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('expiryBannerText').textContent = `${expiringDocs.length} documento(s) caducados o a menos de 6 meses de caducar.`;
+        document.getElementById('expiryFilterBtn').textContent = state.expiringOnly ? 'Ver todos' : 'Revisar';
+      } else {
+        banner.classList.add('hidden');
+        state.expiringOnly = false;
+      }
+
+      const filtered = state.documents.filter(doc => {
+        if (state.selectedMember !== 'Todos' && doc.member !== state.selectedMember) return false;
+        if (state.selectedCategory !== 'Todas' && doc.category !== state.selectedCategory) return false;
+        if (state.expiringOnly) {
+          const st = getExpiryStatus(doc.expiry);
+          if (!st || st.level === 'ok') return false;
+        }
+        if (q) {
+          const haystack = `${doc.title} ${doc.member} ${doc.category} ${doc.number || ''} ${doc.notes || ''}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
       });
 
-      document.getElementById('docCountText').textContent =
-        `${filtered.length} ${filtered.length === 1 ? 'documento' : 'documentos'}`;
+      document.getElementById('docCounter').textContent = `${state.documents.length} doc${state.documents.length === 1 ? '' : 's'}`;
 
-      if (!filtered.length) {
-        listEl.innerHTML = `
-          <div class="col-span-full bg-slate-900/70 border border-slate-800 rounded-2xl p-6 text-center text-sm text-slate-400">
-            No hay documentos que coincidan con el filtro actual.
-          </div>
-        `;
+      const grid = document.getElementById('documentsGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
         return;
       }
+      empty.classList.add('hidden');
 
-      listEl.innerHTML = filtered.map((doc) => `
-        <article class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3 min-w-0">
-          <div class="space-y-2 min-w-0">
+      grid.innerHTML = filtered.map(doc => {
+        const catObj = CATEGORIES.find(c => c.id === doc.category) || CATEGORIES[4];
+        const expStatus = getExpiryStatus(doc.expiry);
+        const isSelected = state.selectedPackIds.has(doc.id);
+        const maskClass = state.privacyMode ? 'masked-text' : '';
+
+        return `
+          <div onclick="handleCardClick('${doc.id}')" class="wallet-card cursor-pointer rounded-2xl p-4 bg-gradient-to-br ${catObj.gradient} shadow-lg relative overflow-hidden border ${isSelected ? 'ring-4 ring-white border-white' : 'border-white/15'}">
             <div class="flex items-start justify-between gap-2">
-              <h3 class="font-semibold text-sm text-slate-100 truncate">${escapeHtml(doc.title || 'Sin título')}</h3>
-              <span class="shrink-0 text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
-                ${escapeHtml(doc.member || 'Compartido')}
-              </span>
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-black/25 flex items-center justify-center text-white text-xs shrink-0">
+                  <i class="fa-solid ${catObj.icon}"></i>
+                </span>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-white/80 block truncate">${escapeHtml(doc.member)} • ${escapeHtml(doc.category)}</span>
+                  <h3 class="font-bold text-base text-white leading-snug truncate">${escapeHtml(doc.title)}</h3>
+                </div>
+              </div>
+              ${state.multiShareMode
+                ? `<div class="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center shrink-0 ${isSelected ? 'bg-white text-indigo-700' : 'bg-black/20'}">
+                    ${isSelected ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                   </div>`
+                : (expStatus ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${expStatus.color} whitespace-nowrap shrink-0">${expStatus.label}</span>` : '')
+              }
             </div>
 
-            <div class="text-xs text-indigo-300 font-medium">${escapeHtml(doc.category || 'Documento')}</div>
-
-            ${doc.number ? `<div class="text-xs text-slate-300 break-all">Nº: <span class="font-mono">${escapeHtml(doc.number)}</span></div>` : ''}
-            ${doc.expiry ? `<div class="text-xs text-slate-400">Caducidad: ${escapeHtml(doc.expiry)}</div>` : ''}
-            ${doc.notes ? `<p class="text-xs text-slate-400 break-words">${escapeHtml(doc.notes)}</p>` : ''}
-
-            ${doc.frontImage ? `
-              <img src="${escapeHtml(doc.frontImage)}" alt="${escapeHtml(doc.title || 'Documento')}" class="w-full h-32 object-cover rounded-xl border border-slate-800 mt-2" />
-            ` : ''}
+            <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[10px] text-white/70 uppercase">Identificador</p>
+                <p class="font-mono font-bold text-sm text-white truncate ${maskClass}">${doc.number ? escapeHtml(doc.number) : 'Sin número'}</p>
+              </div>
+              ${doc.number ? `
+                <button type="button" onclick="event.stopPropagation(); copyText('${escapeAttr(doc.number)}')" class="px-2.5 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 text-white text-xs font-semibold flex items-center gap-1 shrink-0">
+                  <i class="fa-regular fa-copy"></i> Copiar
+                </button>
+              ` : ''}
+            </div>
           </div>
+        `;
+      }).join('');
+    }
 
-          <div class="flex justify-end pt-1">
-            <button
-              type="button"
-              data-edit-id="${escapeHtml(doc.id)}"
-              class="btn-edit-doc text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg"
-            >
-              Editar
-            </button>
-          </div>
-        </article>
-      `).join('');
+    function clearSearch() { document.getElementById('searchInput').value = ''; renderDocuments(); }
+    function filterExpiringOnly() { state.expiringOnly = !state.expiringOnly; renderDocuments(); }
+    function togglePrivacyMode() {
+      state.privacyMode = !state.privacyMode;
+      const btn = document.getElementById('privacyBtn');
+      btn.innerHTML = state.privacyMode ? '<i class="fa-solid fa-eye-slash text-amber-400 text-xs"></i>' : '<i class="fa-solid fa-eye text-xs"></i>';
+      renderDocuments();
+      showToast(state.privacyMode ? 'Números ocultos' : 'Números visibles');
+    }
 
-      listEl.querySelectorAll('.btn-edit-doc').forEach((btn) => {
-        btn.addEventListener('click', () => openDocModal(btn.getAttribute('data-edit-id')));
+    function toggleMultiShareMode(forceState) {
+      state.multiShareMode = typeof forceState === 'boolean' ? forceState : !state.multiShareMode;
+      state.selectedPackIds.clear();
+      document.getElementById('packBar').classList.toggle('hidden', !state.multiShareMode);
+      document.getElementById('packCount').textContent = '0';
+      renderDocuments();
+    }
+
+    function handleCardClick(id) {
+      if (state.multiShareMode) {
+        if (state.selectedPackIds.has(id)) state.selectedPackIds.delete(id);
+        else state.selectedPackIds.add(id);
+        document.getElementById('packCount').textContent = state.selectedPackIds.size;
+        renderDocuments();
+      } else {
+        openViewerModal(id);
+      }
+    }
+
+    async function shareSelectedPack() {
+      if (state.selectedPackIds.size === 0) { showToast('Selecciona al menos un documento'); return; }
+      const docs = state.documents.filter(d => state.selectedPackIds.has(d.id));
+      const files = [];
+      let textSummary = '📋 *Documentación Familiar:*\n\n';
+      for (const d of docs) {
+        textSummary += `• *${d.title}* (${d.member})${d.number ? ': ' + d.number : ''}${d.expiry ? ' | Cad: ' + formatDateES(d.expiry) : ''}\n`;
+        if (d.front) files.push(dataUrlToFile(d.front.data, `${d.member}_${d.title}_1.${d.front.isPdf ? 'pdf' : 'jpg'}`));
+        if (d.back) files.push(dataUrlToFile(d.back.data, `${d.member}_${d.title}_2.${d.back.isPdf ? 'pdf' : 'jpg'}`));
+      }
+      if (navigator.canShare && navigator.canShare({ files })) {
+        try { await navigator.share({ title: 'Documentación Familiar', text: textSummary, files }); toggleMultiShareMode(false); return; } catch (e) {}
+      }
+      copyText(textSummary);
+      showToast('Resumen copiado al portapapeles');
+      toggleMultiShareMode(false);
+    }
+
+    function openViewerModal(id) {
+      const doc = state.documents.find(d => d.id === id);
+      if (!doc) return;
+      state.currentViewingId = id;
+      const catObj = CATEGORIES.find(c => c.id === doc.category) || CATEGORIES[4];
+      document.getElementById('viewerHeader').className = `p-5 bg-gradient-to-r ${catObj.gradient} text-white relative`;
+      document.getElementById('viewerBadge').textContent = `${doc.member} • ${doc.category}`;
+      document.getElementById('viewerTitle').textContent = doc.title;
+      document.getElementById('viewerMember').textContent = doc.updatedAt ? `Actualizado: ${new Date(doc.updatedAt).toLocaleDateString('es-ES')}` : '';
+
+      const numBox = document.getElementById('viewerNumberBox');
+      if (doc.number) { numBox.classList.remove('hidden'); document.getElementById('viewerNumber').textContent = doc.number; }
+      else { numBox.classList.add('hidden'); }
+
+      const expSt = getExpiryStatus(doc.expiry);
+      document.getElementById('viewerExpiry').textContent = expSt ? `${formatDateES(doc.expiry)} (${expSt.label})` : 'Sin caducidad';
+
+      const callBtn = document.getElementById('viewerCallBtn');
+      if (doc.phone) {
+        document.getElementById('viewerPhone').textContent = doc.phone;
+        callBtn.href = `tel:${doc.phone.replace(/\s+/g, '')}`;
+        callBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('viewerPhone').textContent = '—';
+        callBtn.classList.add('hidden');
+      }
+
+      const notesBox = document.getElementById('viewerNotesBox');
+      if (doc.notes) { notesBox.classList.remove('hidden'); document.getElementById('viewerNotes').textContent = doc.notes; }
+      else { notesBox.classList.add('hidden'); }
+
+      const attContainer = document.getElementById('viewerAttachments');
+      attContainer.innerHTML = '';
+      [doc.front, doc.back].forEach((att, idx) => {
+        if (!att) return;
+        const label = idx === 0 ? 'Anverso / Documento principal' : 'Reverso';
+        if (att.isPdf) {
+          attContainer.innerHTML += `
+            <div class="bg-slate-800 rounded-2xl p-3.5 border border-slate-700 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <i class="fa-solid fa-file-pdf text-rose-400 text-2xl"></i>
+                <div>
+                  <p class="text-xs font-semibold text-white">${label}</p>
+                  <p class="text-[11px] text-slate-400">${escapeHtml(att.name || 'Documento.pdf')}</p>
+                </div>
+              </div>
+              <a href="${att.data}" download="${escapeAttr(att.name || 'documento.pdf')}" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Abrir PDF</a>
+            </div>`;
+        } else {
+          attContainer.innerHTML += `
+            <div class="space-y-1">
+              <p class="text-[11px] font-medium text-slate-400">${label}</p>
+              <img src="${att.data}" class="w-full rounded-2xl border border-slate-700 shadow-md" />
+            </div>`;
+        }
       });
+
+      document.getElementById('viewerModal').classList.remove('hidden');
     }
 
-    function setAiError(msg) {
-      const box = document.getElementById('aiErrorDetail');
-      box.textContent = msg;
-      box.classList.remove('hidden');
-    }
+    function closeViewerModal() { document.getElementById('viewerModal').classList.add('hidden'); state.currentViewingId = null; }
+    function copyViewerNumber() { const doc = state.documents.find(d => d.id === state.currentViewingId); if (doc?.number) copyText(doc.number); }
 
-    function clearAiError() {
-      const box = document.getElementById('aiErrorDetail');
-      box.textContent = '';
-      box.classList.add('hidden');
-    }
-
-    function resetImagePreviews(doc = null) {
-      currentFrontBase64 = doc?.frontImage || '';
-      currentBackBase64 = doc?.backImage || '';
-      document.getElementById('docFrontFile').value = '';
-      document.getElementById('docBackFile').value = '';
-
-      const frontImg = document.getElementById('docFrontPreview');
-      const backImg = document.getElementById('docBackPreview');
-
-      if (currentFrontBase64) {
-        frontImg.src = currentFrontBase64;
-        frontImg.classList.remove('hidden');
-      } else {
-        frontImg.removeAttribute('src');
-        frontImg.classList.add('hidden');
+    async function shareCurrentDoc() {
+      const doc = state.documents.find(d => d.id === state.currentViewingId);
+      if (!doc) return;
+      const files = [];
+      if (doc.front) files.push(dataUrlToFile(doc.front.data, `${doc.member}_${doc.title}_1.${doc.front.isPdf ? 'pdf' : 'jpg'}`));
+      if (doc.back) files.push(dataUrlToFile(doc.back.data, `${doc.member}_${doc.title}_2.${doc.back.isPdf ? 'pdf' : 'jpg'}`));
+      const text = `${doc.title} (${doc.member})${doc.number ? ' - Nº: ' + doc.number : ''}`;
+      if (navigator.canShare && files.length && navigator.canShare({ files })) {
+        try { await navigator.share({ title: doc.title, text, files }); return; } catch (e) {}
       }
+      copyText(text);
+    }
 
-      if (currentBackBase64) {
-        backImg.src = currentBackBase64;
-        backImg.classList.remove('hidden');
+    function editCurrentDoc() { const id = state.currentViewingId; closeViewerModal(); openEditorModal(id); }
+
+    async function deleteCurrentDoc() {
+      if (!confirm('¿Eliminar este documento de la cartera familiar?')) return;
+      const id = state.currentViewingId;
+      state.documents = state.documents.filter(d => d.id !== id);
+      closeViewerModal();
+      renderDocuments();
+      await deleteDocFromMongo(id);
+      showToast('Documento eliminado');
+    }
+
+    function openEditorModal(editId = null) {
+      const memberSel = document.getElementById('docMember');
+      memberSel.innerHTML = state.members.map(m => `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`).join('');
+      const catSel = document.getElementById('docCategory');
+      catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+
+      state.tempFront = null; state.tempBack = null;
+      clearAttachment('front'); clearAttachment('back');
+      document.getElementById('aiStatusText').textContent = 'Extrae número, caducidad y titular de la foto';
+
+      if (editId) {
+        const doc = state.documents.find(d => d.id === editId);
+        if (!doc) return;
+        document.getElementById('editorTitle').textContent = 'Editar Documento';
+        document.getElementById('docId').value = doc.id;
+        memberSel.value = doc.member;
+        catSel.value = doc.category;
+        document.getElementById('docTitle').value = doc.title;
+        document.getElementById('docNumber').value = doc.number || '';
+        document.getElementById('docExpiry').value = doc.expiry || '';
+        document.getElementById('docPhone').value = doc.phone || '';
+        document.getElementById('docNotes').value = doc.notes || '';
+        if (doc.front) setAttachmentPreview('front', doc.front);
+        if (doc.back) setAttachmentPreview('back', doc.back);
       } else {
-        backImg.removeAttribute('src');
-        backImg.classList.add('hidden');
+        document.getElementById('editorTitle').textContent = 'Nuevo Documento';
+        document.getElementById('docForm').reset();
+        document.getElementById('docId').value = '';
+        if (state.selectedMember !== 'Todos') memberSel.value = state.selectedMember;
+        if (state.selectedCategory !== 'Todas') catSel.value = state.selectedCategory;
+        autoSuggestTitle();
+      }
+      document.getElementById('editorModal').classList.remove('hidden');
+    }
+
+    function closeEditorModal() { document.getElementById('editorModal').classList.add('hidden'); }
+
+    function autoSuggestTitle() {
+      const titleInput = document.getElementById('docTitle');
+      if (titleInput.value.trim()) return;
+      const cat = document.getElementById('docCategory').value;
+      if (cat === 'Salud') titleInput.placeholder = 'Ej. Tarjeta Seguridad Social / Seguro Médico';
+      else if (cat === 'Otros') titleInput.placeholder = 'Ej. Libro de Familia / Póliza Coche';
+      else titleInput.placeholder = `Ej. ${cat}`;
+    }
+
+    async function handleFileSelect(event, side) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.type === 'application/pdf') {
+        if (file.size > 4 * 1024 * 1024) { showToast('El PDF supera los 4 MB.'); return; }
+        const dataUrl = await fileToDataUrl(file);
+        setAttachmentPreview(side, { isPdf: true, name: file.name, data: dataUrl });
+      } else if (file.type.startsWith('image/')) {
+        const compressed = await compressImage(file, 1500, 0.8);
+        setAttachmentPreview(side, { isPdf: false, name: file.name, data: compressed });
+      }
+      event.target.value = '';
+    }
+
+    function setAttachmentPreview(side, attObj) {
+      if (side === 'front') state.tempFront = attObj; else state.tempBack = attObj;
+      const cap = side === 'front' ? 'Front' : 'Back';
+      document.getElementById(`preview${cap}Box`).classList.remove('hidden');
+      if (attObj.isPdf) {
+        document.getElementById(`preview${cap}Img`).classList.add('hidden');
+        document.getElementById(`preview${cap}Pdf`).classList.remove('hidden');
+        document.getElementById(`preview${cap}PdfName`).textContent = attObj.name;
+      } else {
+        document.getElementById(`preview${cap}Pdf`).classList.add('hidden');
+        const img = document.getElementById(`preview${cap}Img`);
+        img.src = attObj.data;
+        img.classList.remove('hidden');
       }
     }
 
-    function openDocModal(docId = null) {
-      clearAiError();
-      document.getElementById('aiStatusLine').textContent = 'Sube una imagen y pulsa Leer para rellenar los campos.';
-
-      const existing = docId ? documents.find((d) => String(d.id) === String(docId)) : null;
-      document.getElementById('docModalTitle').textContent = existing ? 'Editar documento' : 'Nuevo documento';
-      document.getElementById('docId').value = existing ? existing.id : '';
-      document.getElementById('docMember').value = existing?.member || 'Francisco';
-      document.getElementById('docCategory').value = existing?.category || 'DNI / Identidad';
-      document.getElementById('docTitle').value = existing?.title || '';
-      document.getElementById('docNumber').value = existing?.number || '';
-      document.getElementById('docExpiry').value = existing?.expiry || '';
-      document.getElementById('docNotes').value = existing?.notes || '';
-      document.getElementById('btnDeleteDoc').classList.toggle('hidden', !existing);
-
-      resetImagePreviews(existing);
-      document.getElementById('docModal').classList.remove('hidden');
+    function clearAttachment(side) {
+      if (side === 'front') state.tempFront = null; else state.tempBack = null;
+      const cap = side === 'front' ? 'Front' : 'Back';
+      document.getElementById(`preview${cap}Box`).classList.add('hidden');
     }
 
-    function closeDocModal() {
-      document.getElementById('docModal').classList.add('hidden');
-    }
-
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
+    function compressImage(file, maxWidth, quality) {
+      return new Promise((resolve) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
         reader.readAsDataURL(file);
       });
     }
 
-    function parseDataUrl(dataUrl) {
+    function fileToDataUrl(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function parseDataUrlParts(dataUrl) {
       const match = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
       if (!match) return null;
       return { mimeType: match[1], base64Data: match[2] };
     }
 
-    async function obtainGeminiApiKey() {
-      const cfg = getConfig();
-      if (cfg.geminiKey) return cfg.geminiKey;
+    async function extractWithGeminiAI() {
+      const targetAtt = (state.tempFront && !state.tempFront.isPdf) ? state.tempFront : ((state.tempBack && !state.tempBack.isPdf) ? state.tempBack : null);
+      if (!targetAtt) { showToast('Sube o haz primero una foto del documento'); return; }
 
-      try {
-        const url = `${cfg.apiBase}/api/wallet/${encodeURIComponent(cfg.room)}`;
-        const res = await fetch(url, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json().catch(() => ({}));
-          const key = String(data.geminiKey || '').trim();
-          if (key) {
-            saveConfig({ ...cfg, geminiKey: key });
-            return key;
-          }
-        }
-      } catch {
-        // Ignorado; se informará si no hay clave disponible
-      }
-      return '';
-    }
+      const activeKey = (state.geminiKey || '').trim();
+      if (!activeKey) { showToast('Configura tu API Key de Gemini en Ajustes (⚙️)'); openSettingsModal(); return; }
 
-    async function handleReadWithAI() {
-      clearAiError();
-      const btn = document.getElementById('btnReadAI');
-      const statusEl = document.getElementById('aiStatusLine');
-
-      const sourceDataUrl = currentFrontBase64 || currentBackBase64;
-      if (!sourceDataUrl) {
-        setAiError('Selecciona o haz una foto en Cara 1 / Archivo (o Cara 2) antes de pulsar Leer.');
-        return;
-      }
-
-      const parsedMedia = parseDataUrl(sourceDataUrl);
+      const parsedMedia = parseDataUrlParts(targetAtt.data);
       if (!parsedMedia || !parsedMedia.mimeType.startsWith('image/')) {
-        setAiError('El archivo cargado no es una imagen válida. Sube una fotografía en JPG o PNG.');
+        showToast('La imagen cargada no tiene un formato válido');
         return;
       }
 
+      const btn = document.getElementById('aiExtractBtn');
+      const statusTxt = document.getElementById('aiStatusText');
       btn.disabled = true;
-      statusEl.textContent = 'Leyendo con Gemini...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Leyendo...';
+      statusTxt.textContent = `Analizando imagen con ${GEMINI_MODEL}...`;
 
       try {
-        const apiKey = await obtainGeminiApiKey();
-        if (!apiKey) {
-          throw new Error('No hay API Key de Gemini configurada. Añádela en Ajustes o en GEMINI_API_KEY en Vercel.');
-        }
+        const prompt = `Analiza este documento oficial o tarjeta familiar español/internacional. Devuelve ÚNICAMENTE un JSON válido sin bloques markdown con estas claves exactas:
+{
+  "category": "una de estas opciones exactas: DNI, Pasaporte, Carnet conducir, Salud, Otros",
+  "title": "nombre corto descriptivo (ej: DNI, Pasaporte, Tarjeta Seguridad Social, Seguro Adeslas)",
+  "number": "número principal de documento, DNI, pasaporte, SIP, número de afiliación o póliza",
+  "expiry": "fecha de caducidad en formato YYYY-MM-DD o cadena vacía si no tiene",
+  "phone": "teléfono de asistencia o urgencias si aparece, o cadena vacía",
+  "notes": "datos secundarios útiles como número de soporte/IDESP, grupo sanguíneo, clase de permiso o titular"
+}`;
 
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const prompt =
-          'Extrae los datos principales de este documento y responde ÚNICAMENTE con un objeto JSON válido con estas claves: ' +
-          '{"title":"","number":"","expiry":"","notes":""}. ' +
-          'Usa cadena vacía "" en cualquier campo que no aparezca claro.';
-
-        const response = await fetch(endpoint, {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(activeKey)}`;
+        const resp = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                {
-                  inline_data: {
-                    mime_type: parsedMedia.mimeType,
-                    data: parsedMedia.base64Data
-                  }
-                }
-              ]
-            }],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: 'application/json'
-            }
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: parsedMedia.mimeType, data: parsedMedia.base64Data } }] }],
+            generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
           })
         });
 
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          const errMessage = payload?.error?.message || `Error HTTP ${response.status}`;
-          throw new Error(`Fallo de Gemini (${response.status}): ${errMessage}`);
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(data.error?.message || `Error HTTP ${resp.status}`);
         }
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
 
-        const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const cleanedJson = rawText
-          .replace(/^```json\s*/i, '')
-          .replace(/^```\s*/i, '')
-          .replace(/```$/i, '')
-          .trim();
+        if (parsed.category && CATEGORIES.some(c => c.id === parsed.category)) document.getElementById('docCategory').value = parsed.category;
+        if (parsed.title) document.getElementById('docTitle').value = parsed.title;
+        if (parsed.number) document.getElementById('docNumber').value = parsed.number;
+        if (parsed.expiry) document.getElementById('docExpiry').value = parsed.expiry;
+        if (parsed.phone) document.getElementById('docPhone').value = parsed.phone;
+        if (parsed.notes) document.getElementById('docNotes').value = parsed.notes;
 
-        let extracted;
-        try {
-          extracted = JSON.parse(cleanedJson);
-        } catch {
-          throw new Error(`Respuesta no válida de Gemini: ${rawText.slice(0, 220)}`);
-        }
-
-        if (extracted.title) document.getElementById('docTitle').value = String(extracted.title).trim();
-        if (extracted.number) document.getElementById('docNumber').value = String(extracted.number).trim();
-        if (extracted.expiry) document.getElementById('docExpiry').value = String(extracted.expiry).trim();
-        if (extracted.notes) document.getElementById('docNotes').value = String(extracted.notes).trim();
-
-        statusEl.textContent = '¡Datos rellenados! Revisa y guarda.';
-        showToast('Lectura IA completada');
+        statusTxt.textContent = '¡Datos rellenados! Revisa y guarda.';
+        showToast('Documento leído con IA');
       } catch (err) {
-        statusEl.textContent = 'No se pudo completar la lectura.';
-        setAiError(err && err.message ? err.message : String(err));
-        showToast('Error al analizar con IA');
+        const detail = err && err.message ? err.message : 'Error desconocido';
+        statusTxt.textContent = `Error: ${detail}`;
+        showToast(`Error IA: ${detail.slice(0, 80)}`);
       } finally {
         btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Leer';
       }
     }
 
-    async function handleSaveDocument() {
-      const idInput = document.getElementById('docId').value.trim();
-      const title = document.getElementById('docTitle').value.trim();
-      const member = document.getElementById('docMember').value;
-      const category = document.getElementById('docCategory').value;
-      const number = document.getElementById('docNumber').value.trim();
-      const expiry = document.getElementById('docExpiry').value.trim();
-      const notes = document.getElementById('docNotes').value.trim();
+    async function saveDocument(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveDocBtn');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
 
-      if (!title && !number) {
-        showToast('Escribe al menos un nombre o número de documento');
-        return;
-      }
-
-      const nowIso = new Date().toISOString();
-      const record = {
-        id: idInput || `doc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        title: title || `${category} ${member}`,
-        member,
-        category,
-        number,
-        expiry,
-        notes,
-        frontImage: currentFrontBase64,
-        backImage: currentBackBase64,
-        updatedAt: nowIso
+      const id = document.getElementById('docId').value || ('doc_' + Date.now());
+      const docObj = {
+        id,
+        member: document.getElementById('docMember').value,
+        category: document.getElementById('docCategory').value,
+        title: document.getElementById('docTitle').value.trim(),
+        number: document.getElementById('docNumber').value.trim(),
+        expiry: document.getElementById('docExpiry').value,
+        phone: document.getElementById('docPhone').value.trim(),
+        notes: document.getElementById('docNotes').value.trim(),
+        front: state.tempFront,
+        back: state.tempBack,
+        updatedAt: Date.now()
       };
 
-      const nextList = idInput
-        ? documents.map((item) => (String(item.id) === String(idInput) ? record : item))
-        : [record, ...documents];
+      const idx = state.documents.findIndex(d => d.id === id);
+      if (idx >= 0) state.documents[idx] = docObj;
+      else state.documents.unshift(docObj);
 
-      closeDocModal();
-      await persistDocuments(nextList);
-    }
-
-    async function handleDeleteDocument() {
-      const idInput = document.getElementById('docId').value.trim();
-      if (!idInput) return;
-      const nextList = documents.filter((item) => String(item.id) !== String(idInput));
-      closeDocModal();
-      await persistDocuments(nextList);
+      await saveDocToMongo(docObj);
+      btn.disabled = false;
+      btn.textContent = 'Guardar en MongoDB';
+      closeEditorModal();
+      renderDocuments();
+      showToast('Documento guardado');
     }
 
     function openSettingsModal() {
-      const cfg = getConfig();
-      document.getElementById('settingRoom').value = cfg.room;
-      document.getElementById('settingApiBase').value = cfg.apiBase;
-      document.getElementById('settingGeminiKey').value = cfg.geminiKey;
-      document.getElementById('settingNewPin').value = '';
+      document.getElementById('settingApiBase').value = state.apiBase;
+      document.getElementById('settingFamilyRoom').value = state.familyRoom;
+      document.getElementById('settingGeminiKey').value = state.geminiKey;
+      document.getElementById('settingPin').value = state.pin;
+      renderSettingsMembers();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
+    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
 
-    function closeSettingsModal() {
-      document.getElementById('settingsModal').classList.add('hidden');
+    function renderSettingsMembers() {
+      document.getElementById('settingsMembersList').innerHTML = state.members.map((m, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs text-slate-200">
+          ${escapeHtml(m)}
+          ${state.members.length > 1 ? `<button type="button" onclick="removeMember(${i})" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-xmark"></i></button>` : ''}
+        </span>
+      `).join('');
     }
 
-    async function handleSaveSettings() {
-      const prevCfg = getConfig();
-      const nextRoom = (document.getElementById('settingRoom').value || 'familia-martin').trim() || 'familia-martin';
-      const nextApiBase = (document.getElementById('settingApiBase').value || '').trim().replace(/\/+$/, '');
-      const nextGeminiKey = (document.getElementById('settingGeminiKey').value || '').trim();
-      const nextPin = (document.getElementById('settingNewPin').value || '').trim();
+    function addMember() {
+      const input = document.getElementById('newMemberInput');
+      const val = input.value.trim();
+      if (!val || state.members.includes(val)) return;
+      state.members.push(val);
+      input.value = '';
+      renderSettingsMembers();
+    }
+    function removeMember(index) { state.members.splice(index, 1); renderSettingsMembers(); }
 
-      saveConfig({
-        room: nextRoom,
-        apiBase: nextApiBase,
-        geminiKey: nextGeminiKey
-      });
+    async function saveSettings() {
+      state.apiBase = document.getElementById('settingApiBase').value.trim();
+      state.familyRoom = document.getElementById('settingFamilyRoom').value.trim() || 'familia-martin';
+      state.geminiKey = document.getElementById('settingGeminiKey').value.trim();
+      const newPin = document.getElementById('settingPin').value.trim();
+      if (/^[0-9]{4}$/.test(newPin)) state.pin = newPin;
 
-      if (nextPin) {
-        localStorage.setItem(PIN_KEY, nextPin);
-      }
+      localStorage.setItem('fw_api_base', state.apiBase);
+      localStorage.setItem('fw_family_room', state.familyRoom);
+      localStorage.setItem('fw_gemini_key', state.geminiKey);
+      localStorage.setItem('fw_pin', state.pin);
+      await saveConfigToMongo();
 
       closeSettingsModal();
-      if (prevCfg.room !== nextRoom || prevCfg.apiBase !== nextApiBase) {
-        await syncDocuments(true);
-      } else {
-        showToast('Configuración guardada');
-      }
+      renderTabs();
+      renderDocuments();
+      await syncFromMongo(false);
+      showToast('Configuración guardada');
     }
 
-    function initLockScreen() {
-      const storedPin = localStorage.getItem(PIN_KEY);
-      const subtitle = document.getElementById('lockSubtitle');
-      subtitle.textContent = storedPin
-        ? 'Introduce tu PIN para desbloquear la bóveda'
-        : 'Crea un PIN para proteger este dispositivo';
+    function exportBackupJSON() {
+      const payload = { exportedAt: new Date().toISOString(), members: state.members, documents: state.documents };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `family-wallet-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click(); URL.revokeObjectURL(url);
     }
 
-    function unlockApp() {
-      const storedPin = localStorage.getItem(PIN_KEY);
-      const input = document.getElementById('pinInput');
-      const errEl = document.getElementById('lockError');
-      const entered = (input.value || '').trim();
-
-      if (!storedPin) {
-        if (!entered) {
-          errEl.textContent = 'Escribe un PIN para empezar.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        localStorage.setItem(PIN_KEY, entered);
-      } else if (entered !== storedPin) {
-        errEl.textContent = 'PIN incorrecto.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      errEl.classList.add('hidden');
-      input.value = '';
-      document.getElementById('lockScreen').classList.add('hidden');
-      document.getElementById('appShell').classList.remove('hidden');
-      syncDocuments(false);
-    }
-
-    function lockApp() {
-      document.getElementById('appShell').classList.add('hidden');
-      document.getElementById('lockScreen').classList.remove('hidden');
-      initLockScreen();
-    }
-
-    document.getElementById('btnUnlock').addEventListener('click', unlockApp);
-    document.getElementById('pinInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') unlockApp();
-    });
-    document.getElementById('btnResetPin').addEventListener('click', () => {
-      localStorage.removeItem(PIN_KEY);
-      initLockScreen();
-      showToast('PIN local restablecido');
-    });
-
-    document.getElementById('btnRefresh').addEventListener('click', () => syncDocuments(true));
-    document.getElementById('btnNewDoc').addEventListener('click', () => openDocModal(null));
-    document.getElementById('btnCloseDocModal').addEventListener('click', closeDocModal);
-    document.getElementById('btnSaveDoc').addEventListener('click', handleSaveDocument);
-    document.getElementById('btnDeleteDoc').addEventListener('click', handleDeleteDocument);
-    document.getElementById('btnReadAI').addEventListener('click', handleReadWithAI);
-
-    document.getElementById('btnSettings').addEventListener('click', openSettingsModal);
-    document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
-    document.getElementById('btnSaveSettings').addEventListener('click', handleSaveSettings);
-    document.getElementById('btnLockApp').addEventListener('click', lockApp);
-
-    document.getElementById('searchInput').addEventListener('input', renderDocuments);
-    document.getElementById('filterMember').addEventListener('change', renderDocuments);
-    document.getElementById('filterCategory').addEventListener('change', renderDocuments);
-
-    document.getElementById('docFrontFile').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
+    async function importBackupJSON(event) {
+      const file = event.target.files[0];
       if (!file) return;
-      try {
-        currentFrontBase64 = await readFileAsDataUrl(file);
-        const img = document.getElementById('docFrontPreview');
-        img.src = currentFrontBase64;
-        img.classList.remove('hidden');
-        clearAiError();
-      } catch (err) {
-        setAiError(err.message);
-      }
-    });
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.documents)) {
+            state.documents = parsed.documents;
+            if (Array.isArray(parsed.members)) state.members = parsed.members;
+            localStorage.setItem('fw_docs', JSON.stringify(state.documents));
+            localStorage.setItem('fw_members', JSON.stringify(state.members));
+            const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
+            await fetch(getApiUrl(`/api/wallet/${room}/sync-bulk`), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ documents: state.documents, members: state.members, geminiKey: state.geminiKey })
+            }).catch(() => {});
+            renderTabs(); renderDocuments(); closeSettingsModal();
+            showToast('Copia de seguridad restaurada');
+          }
+        } catch (err) { showToast('Archivo no válido'); }
+      };
+      reader.readAsText(file);
+    }
 
-    document.getElementById('docBackFile').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        currentBackBase64 = await readFileAsDataUrl(file);
-        const img = document.getElementById('docBackPreview');
-        img.src = currentBackBase64;
-        img.classList.remove('hidden');
-        clearAiError();
-      } catch (err) {
-        setAiError(err.message);
-      }
-    });
+    function dataUrlToFile(dataUrl, filename) {
+      const arr = dataUrl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]);
+      let n = bstr.length; const u8arr = new Uint8Array(n);
+      while (n--) u8arr[n] = bstr.charCodeAt(n);
+      return new File([u8arr], filename, { type: mime });
+    }
+    function copyText(text) { navigator.clipboard.writeText(text).then(() => showToast('Copiado al portapapeles')); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2200);
+    }
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function escapeAttr(str) { return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 
-    initLockScreen();
-    document.getElementById('roomDisplayText').textContent = `Bóveda: ${getConfig().room}`;
+    renderTabs();
+    renderDocuments();
+    syncFromMongo(false);
   </script>
 </body>
 </html>
