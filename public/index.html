@@ -212,7 +212,10 @@
                   <i class="fa-solid fa-file-pdf text-2xl"></i>
                   <span id="previewFrontPdfName" class="text-[10px] text-slate-300 mt-1 px-2 truncate max-w-full">PDF</span>
                 </div>
-                <button type="button" onclick="clearAttachment('front')" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center shadow">
+                <button type="button" id="rotateFrontBtn" onclick="rotateAttachment('front')" title="Girar 90°" class="hidden absolute -top-2 -left-2 w-6 h-6 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs flex items-center justify-center shadow">
+                  <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button type="button" onclick="clearAttachment('front')" title="Quitar archivo" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center shadow">
                   <i class="fa-solid fa-trash"></i>
                 </button>
               </div>
@@ -236,7 +239,10 @@
                   <i class="fa-solid fa-file-pdf text-2xl"></i>
                   <span id="previewBackPdfName" class="text-[10px] text-slate-300 mt-1 px-2 truncate max-w-full">PDF</span>
                 </div>
-                <button type="button" onclick="clearAttachment('back')" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center shadow">
+                <button type="button" id="rotateBackBtn" onclick="rotateAttachment('back')" title="Girar 90°" class="hidden absolute -top-2 -left-2 w-6 h-6 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs flex items-center justify-center shadow">
+                  <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button type="button" onclick="clearAttachment('back')" title="Quitar archivo" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center shadow">
                   <i class="fa-solid fa-trash"></i>
                 </button>
               </div>
@@ -945,23 +951,60 @@
     function setAttachmentPreview(side, attObj) {
       if (side === 'front') state.tempFront = attObj; else state.tempBack = attObj;
       const cap = side === 'front' ? 'Front' : 'Back';
+      const rotateBtn = document.getElementById(`rotate${cap}Btn`);
       document.getElementById(`preview${cap}Box`).classList.remove('hidden');
       if (attObj.isPdf) {
         document.getElementById(`preview${cap}Img`).classList.add('hidden');
         document.getElementById(`preview${cap}Pdf`).classList.remove('hidden');
         document.getElementById(`preview${cap}PdfName`).textContent = attObj.name;
+        if (rotateBtn) rotateBtn.classList.add('hidden');
       } else {
         document.getElementById(`preview${cap}Pdf`).classList.add('hidden');
         const img = document.getElementById(`preview${cap}Img`);
         img.src = attObj.data;
         img.classList.remove('hidden');
+        if (rotateBtn) rotateBtn.classList.remove('hidden');
       }
     }
 
     function clearAttachment(side) {
       if (side === 'front') state.tempFront = null; else state.tempBack = null;
       const cap = side === 'front' ? 'Front' : 'Back';
+      const rotateBtn = document.getElementById(`rotate${cap}Btn`);
+      if (rotateBtn) rotateBtn.classList.add('hidden');
       document.getElementById(`preview${cap}Box`).classList.add('hidden');
+    }
+
+    async function rotateDataUrl90(dataUrl) {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('No se pudo girar la imagen'));
+        el.src = dataUrl;
+      });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalHeight || img.height;
+      canvas.height = img.naturalWidth || img.width;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(img, -(img.width / 2), -(img.height / 2), img.width, img.height);
+      return canvas.toDataURL('image/jpeg', 0.78);
+    }
+
+    async function rotateAttachment(side) {
+      const att = side === 'front' ? state.tempFront : state.tempBack;
+      if (!att || att.isPdf || !att.data) return;
+      try {
+        const rotatedData = await rotateDataUrl90(att.data);
+        setAttachmentPreview(side, { ...att, data: rotatedData });
+        showToast('Foto girada 90°');
+      } catch (err) {
+        showToast('No se pudo girar la foto');
+      }
     }
 
     async function loadSourceForCanvas(file) {
