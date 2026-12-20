@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Family Wallet — Bóveda Documental Familiar</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'self'" />
+  <meta name="referrer" content="no-referrer" />
   <style>
     :root { --bg-app: #0f172a; }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
@@ -52,40 +52,350 @@
     }
 
     .masked-text { filter: blur(6px); user-select: none; }
+    /* Sin CDN: CSS propio (antes Tailwind/Font Awesome de terceros) */
+    *,*::before,*::after{margin:0;padding:0}
+    button,input,select,textarea{font:inherit;color:inherit;background:transparent;border:0}
+    button{cursor:pointer} button:disabled{opacity:.6;cursor:wait}
+    img{display:block;max-width:100%} a{color:inherit;text-decoration:none}
+    h1,h2,h3{font-size:inherit;font-weight:inherit}
+    .fa-solid,.fa-regular{font-style:normal;display:inline-block;line-height:1}
+    .\-left\-2{left:-0.5rem}
+.\-right\-2{right:-0.5rem}
+.\-top\-2{top:-0.5rem}
+.\-translate\-x\-1\/2{transform:translateX(-50%)}
+.\-translate\-y\-1\/2{transform:translateY(-50%)}
+.absolute{position:absolute}
+.active\:scale\-95:active{transform:scale(.95)}
+.backdrop\-blur\-md{backdrop-filter:blur(12px)}
+.backdrop\-blur\-sm{backdrop-filter:blur(4px)}
+.bg\-amber\-300{background-color:#fcd34d}
+.bg\-amber\-400{background-color:#fbbf24}
+.bg\-amber\-500{background-color:#f59e0b}
+.bg\-amber\-500\/15{background-color:rgba(245,158,11,0.15)}
+.bg\-black\/20{background-color:rgba(0,0,0,0.2)}
+.bg\-black\/25{background-color:rgba(0,0,0,0.25)}
+.bg\-cyan\-500{background-color:#06b6d4}
+.bg\-cyan\-500\/15{background-color:rgba(6,182,212,0.15)}
+.bg\-emerald\-500{background-color:#10b981}
+.bg\-gradient\-to\-br{background-image:linear-gradient(to bottom right,var(--fw-from,#4f46e5),var(--fw-to,#06b6d4))}
+.bg\-gradient\-to\-r{background-image:linear-gradient(to right,var(--fw-from,#4f46e5),var(--fw-to,#06b6d4))}
+.bg\-indigo\-600{background-color:#4f46e5}
+.bg\-indigo\-600\/90{background-color:rgba(79,70,229,0.9)}
+.bg\-indigo\-700{background-color:#4338ca}
+.bg\-rose\-400{background-color:#fb7185}
+.bg\-rose\-500{background-color:#f43f5e}
+.bg\-rose\-500\/15{background-color:rgba(244,63,94,0.15)}
+.bg\-rose\-600{background-color:#e11d48}
+.bg\-slate\-700{background-color:#334155}
+.bg\-slate\-800{background-color:#1e293b}
+.bg\-slate\-800\/60{background-color:rgba(30,41,59,0.6)}
+.bg\-slate\-800\/70{background-color:rgba(30,41,59,0.7)}
+.bg\-slate\-800\/80{background-color:rgba(30,41,59,0.8)}
+.bg\-slate\-800\/90{background-color:rgba(30,41,59,0.9)}
+.bg\-slate\-900{background-color:#0f172a}
+.bg\-slate\-950{background-color:#020617}
+.bg\-slate\-950\/85{background-color:rgba(2,6,23,0.85)}
+.bg\-slate\-950\/90{background-color:rgba(2,6,23,0.9)}
+.bg\-white{background-color:#fff}
+.block{display:block}
+.border{border:1px solid #334155}
+.border\-2{border:2px solid #334155}
+.border\-amber\-500\/40{border-color:rgba(245,158,11,0.4)}
+.border\-b{border-bottom:1px solid #1e293b}
+.border\-cyan\-500\/40{border-color:rgba(6,182,212,0.4)}
+.border\-dashed{border-style:dashed}
+.border\-indigo\-500\/40{border-color:rgba(99,102,241,0.4)}
+.border\-rose\-500\/40{border-color:rgba(244,63,94,0.4)}
+.border\-slate\-600{border-color:#475569}
+.border\-slate\-700{border-color:#334155}
+.border\-slate\-700\/80{border-color:rgba(51,65,85,0.8)}
+.border\-slate\-800{border-color:#1e293b}
+.border\-t{border-top:1px solid #1e293b}
+.border\-white{border-color:#fff}
+.border\-white\/15{border-color:rgba(255,255,255,0.15)}
+.bottom\-24{bottom:6rem}
+.bottom\-6{bottom:1.5rem}
+.break\-words{overflow-wrap:break-word}
+.cursor\-pointer{cursor:pointer}
+.duration\-200{transition-duration:.2s}
+.fa\-arrows\-rotate::before{content:"↻"}
+.fa\-bolt::before{content:"⚡"}
+.fa\-camera::before{content:"📷"}
+.fa\-car::before{content:"🚗"}
+.fa\-check::before{content:"✓"}
+.fa\-circle\-xmark::before{content:"✕"}
+.fa\-copy::before{content:"⧉"}
+.fa\-download::before{content:"↓"}
+.fa\-eye::before{content:"👁"}
+.fa\-eye\-slash::before{content:"🙈"}
+.fa\-file\-pdf::before{content:"📄"}
+.fa\-folder\-closed::before{content:"📁"}
+.fa\-folder\-open::before{content:"📁"}
+.fa\-gear::before{content:"⚙"}
+.fa\-heart\-pulse::before{content:"❤"}
+.fa\-id\-card::before{content:"🪪"}
+.fa\-layer\-group::before{content:"▦"}
+.fa\-lock::before{content:"🔒"}
+.fa\-magnifying\-glass::before{content:"🔍"}
+.fa\-paper\-plane::before{content:"✈"}
+.fa\-passport::before{content:"🛂"}
+.fa\-pen::before{content:"✎"}
+.fa\-phone::before{content:"☎"}
+.fa\-plus::before{content:"+"}
+.fa\-rotate\-right::before{content:"↻"}
+.fa\-share\-nodes::before{content:"⤴"}
+.fa-spin{display:inline-block;animation:fwspin 1s linear infinite}
+.fa\-spinner::before{content:"◌"}
+.fa\-trash::before{content:"🗑"}
+.fa\-triangle\-exclamation::before{content:"⚠"}
+.fa\-upload::before{content:"↑"}
+.fa\-wallet::before{content:"👛"}
+.fa\-wand\-magic\-sparkles::before{content:"✨"}
+.fa\-xmark::before{content:"✕"}
+.fixed{position:fixed}
+.flex{display:flex}
+.flex\-1{flex:1 1 0%}
+.flex\-2{flex:2 1 0%}
+.flex\-col{flex-direction:column}
+.flex\-wrap{flex-wrap:wrap}
+.focus\:border\-indigo\-500:focus{border-color:#6366f1}
+.focus\:outline\-none:focus{outline:none}
+.font\-bold{font-weight:700}
+.font\-medium{font-weight:500}
+.font\-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.font\-semibold{font-weight:600}
+.from\-amber\-600{--fw-from:#d97706}
+.from\-blue\-600{--fw-from:#2563eb}
+.from\-emerald\-600{--fw-from:#059669}
+.from\-fuchsia\-600{--fw-from:#c026d3}
+.from\-indigo\-500{--fw-from:#6366f1}
+.from\-indigo\-600{--fw-from:#4f46e5}
+.from\-indigo\-950{--fw-from:#1e1b4b}
+.from\-rose\-700{--fw-from:#be123c}
+.gap\-1{gap:0.25rem}
+.gap\-1\\.5{gap:0.375rem}
+.gap\-2{gap:0.5rem}
+.gap\-2\\.5{gap:0.625rem}
+.gap\-3{gap:0.75rem}
+.grid{display:grid}
+.grid\-cols\-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+.grid\-cols\-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid\-cols\-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.h\-1\\.5{height:0.375rem}
+.h\-14{height:3.5rem}
+.h\-16{height:4rem}
+.h\-2{height:0.5rem}
+.h\-24{height:6rem}
+.h\-6{height:1.5rem}
+.h\-8{height:2rem}
+.h\-9{height:2.25rem}
+.hidden{display:none}
+.hover\:bg\-black\/40:hover{background-color:rgba(0,0,0,0.4)}
+.hover\:bg\-cyan\-400:hover{background-color:#22d3ee}
+.hover\:bg\-indigo\-500:hover{background-color:#6366f1}
+.hover\:bg\-slate\-600:hover{background-color:#475569}
+.hover\:bg\-slate\-700:hover{background-color:#334155}
+.hover\:text\-rose\-300:hover{color:#fda4af}
+.hover\:text\-white:hover{color:#fff}
+.inline\-block{display:inline-block}
+.inline\-flex{display:inline-flex}
+.inset\-0{top:0;right:0;bottom:0;left:0}
+.items\-center{align-items:center}
+.items\-end{align-items:flex-end}
+.items\-start{align-items:flex-start}
+.justify\-between{justify-content:space-between}
+.justify\-center{justify-content:center}
+.leading\-snug{line-height:1.375}
+.leading\-tight{line-height:1.25}
+.left\-0{left:0rem}
+.left\-1\/2{left:50%}
+.left\-3{left:0.75rem}
+.max\-w\-2xl{max-width:42rem}
+.max\-w\-full{max-width:100%}
+.max\-w\-lg{max-width:32rem}
+.max\-w\-xl{max-width:36rem}
+.max\-w\-xs{max-width:20rem}
+.mb\-1{margin-bottom:0.25rem}
+.mb\-2{margin-bottom:0.5rem}
+.mb\-3{margin-bottom:0.75rem}
+.mb\-4{margin-bottom:1rem}
+.min\-h\-screen{min-height:100vh}
+.min\-w\-0{min-width:0}
+.mt\-0\\.5{margin-top:0.125rem}
+.mt\-1{margin-top:0.25rem}
+.mt\-3{margin-top:0.75rem}
+.mt\-4{margin-top:1rem}
+.mt\-6{margin-top:1.5rem}
+.mx\-auto{margin-left:auto;margin-right:auto}
+.object\-cover{object-fit:cover}
+.opacity\-0{opacity:0}
+.overflow\-hidden{overflow:hidden}
+.overflow\-x\-auto{overflow-x:auto}
+.overflow\-y\-auto{overflow-y:auto}
+.p\-0{padding:0rem}
+.p\-3{padding:0.75rem}
+.p\-3\\.5{padding:0.875rem}
+.p\-4{padding:1rem}
+.p\-5{padding:1.25rem}
+.p\-6{padding:1.5rem}
+.pb\-1{padding-bottom:0.25rem}
+.pb\-10{padding-bottom:2.5rem}
+.pb\-2\\.5{padding-bottom:0.625rem}
+.pb\-3{padding-bottom:0.75rem}
+.pb\-32{padding-bottom:8rem}
+.pb\-4{padding-bottom:1rem}
+.pl\-8{padding-left:2rem}
+.placeholder\-slate\-400::placeholder{color:#94a3b8}
+.pointer\-events\-none{pointer-events:none}
+.pr\-2{padding-right:0.5rem}
+.pr\-8{padding-right:2rem}
+.pt\-1{padding-top:0.25rem}
+.pt\-2{padding-top:0.5rem}
+.pt\-2\\.5{padding-top:0.625rem}
+.pt\-44{padding-top:11rem}
+.px\-1\\.5{padding-left:0.375rem;padding-right:0.375rem}
+.px\-2{padding-left:0.5rem;padding-right:0.5rem}
+.px\-2\\.5{padding-left:0.625rem;padding-right:0.625rem}
+.px\-3{padding-left:0.75rem;padding-right:0.75rem}
+.px\-3\\.5{padding-left:0.875rem;padding-right:0.875rem}
+.px\-4{padding-left:1rem;padding-right:1rem}
+.py\-0\\.5{padding-top:0.125rem;padding-bottom:0.125rem}
+.py\-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.py\-1\\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.py\-16{padding-top:4rem;padding-bottom:4rem}
+.py\-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.py\-2\\.5{padding-top:0.625rem;padding-bottom:0.625rem}
+.py\-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.relative{position:relative}
+.right\-0{right:0rem}
+.right\-2\\.5{right:0.625rem}
+.right\-5{right:1.25rem}
+.ring\-4{box-shadow:0 0 0 4px var(--fw-ring,#fff)}
+.ring\-white{--fw-ring:#fff}
+.rounded\-2xl{border-radius:1rem}
+.rounded\-b\-2xl{border-bottom-left-radius:1rem;border-bottom-right-radius:1rem}
+.rounded\-full{border-radius:9999px}
+.rounded\-lg{border-radius:.5rem}
+.rounded\-t\-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}
+.rounded\-xl{border-radius:.75rem}
+.select\-all{user-select:all}
+.shadow{box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.shadow\-2xl{box-shadow:0 25px 50px rgba(0,0,0,.5)}
+.shadow\-indigo\-500\/30{--fw-shadow:rgba(99,102,241,.3)}
+.shadow\-lg{box-shadow:0 10px 15px rgba(0,0,0,.4)}
+.shadow\-sm{box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.shadow\-xl{box-shadow:0 20px 25px rgba(0,0,0,.45)}
+.shrink\-0{flex-shrink:0}
+.space\-y\-2>*+*{margin-top:0.5rem}
+.space\-y\-3>*+*{margin-top:0.75rem}
+.space\-y\-4>*+*{margin-top:1rem}
+.space\-y\-5>*+*{margin-top:1.25rem}
+.text\-2xl{font-size:1.5rem;line-height:2rem}
+.text\-\\[10px\\]{font-size:10px}
+.text\-\\[11px\\]{font-size:11px}
+.text\-\\[9px\\]{font-size:9px}
+.text\-amber\-200{color:#fde68a}
+.text\-amber\-400{color:#fbbf24}
+.text\-base{font-size:1rem;line-height:1.5rem}
+.text\-center{text-align:center}
+.text\-cyan\-300{color:#67e8f9}
+.text\-cyan\-400{color:#22d3ee}
+.text\-emerald\-300{color:#6ee7b7}
+.text\-indigo\-200{color:#c7d2fe}
+.text\-indigo\-700{color:#4338ca}
+.text\-lg{font-size:1.125rem;line-height:1.75rem}
+.text\-rose\-300{color:#fda4af}
+.text\-rose\-400{color:#fb7185}
+.text\-slate\-200{color:#e2e8f0}
+.text\-slate\-300{color:#cbd5e1}
+.text\-slate\-400{color:#94a3b8}
+.text\-slate\-500{color:#64748b}
+.text\-slate\-900{color:#0f172a}
+.text\-slate\-950{color:#020617}
+.text\-sm{font-size:.875rem;line-height:1.25rem}
+.text\-white{color:#fff}
+.text\-white\/70{color:rgba(255,255,255,0.7)}
+.text\-white\/80{color:rgba(255,255,255,0.8)}
+.text\-white\/90{color:rgba(255,255,255,0.9)}
+.text\-xl{font-size:1.25rem;line-height:1.75rem}
+.text\-xs{font-size:.75rem;line-height:1rem}
+.to\-blue\-700{--fw-to:#1d4ed8}
+.to\-cyan\-500{--fw-to:#06b6d4}
+.to\-cyan\-950{--fw-to:#083344}
+.to\-indigo\-700{--fw-to:#4338ca}
+.to\-orange\-700{--fw-to:#c2410c}
+.to\-pink\-700{--fw-to:#be185d}
+.to\-red\-900{--fw-to:#7f1d1d}
+.to\-teal\-700{--fw-to:#0f766e}
+.top\-0{top:0rem}
+.top\-1\/2{top:50%}
+.top\-44{top:11rem}
+.tracking\-tight{letter-spacing:-.025em}
+.tracking\-wide{letter-spacing:.025em}
+.tracking\-wider{letter-spacing:.05em}
+.transition{transition:all .15s ease}
+.transition\-opacity{transition:opacity .2s ease}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uppercase{text-transform:uppercase}
+.w\-1\\.5{width:0.375rem}
+.w\-14{width:3.5rem}
+.w\-16{width:4rem}
+.w\-2{width:0.5rem}
+.w\-2\/3{width:66.6667%}
+.w\-6{width:1.5rem}
+.w\-8{width:2rem}
+.w\-9{width:2.25rem}
+.w\-full{width:100%}
+.whitespace\-nowrap{white-space:nowrap}
+.whitespace\-pre\-line{white-space:pre-line}
+.z\-10{z-index:10}
+.z\-30{z-index:30}
+.z\-40{z-index:40}
+.z\-50{z-index:50}
+@media (min-width:640px){
+.sm\:grid\-cols\-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sm\:h\-9{height:2.25rem}
+.sm\:inline{display:inline}
+.sm\:items\-center{align-items:center}
+.sm\:p\-4{padding:1rem}
+.sm\:px\-2\\.5{padding-left:0.625rem;padding-right:0.625rem}
+.sm\:px\-4{padding-left:1rem;padding-right:1rem}
+.sm\:rounded\-3xl{border-radius:1.5rem}
+.sm\:text\-\\[10px\\]{font-size:10px}
+.sm\:text\-\\[11px\\]{font-size:11px}
+.sm\:text\-base{font-size:1rem;line-height:1.5rem}
+.sm\:text\-sm{font-size:.875rem;line-height:1.25rem}
+.sm\:w\-9{width:2.25rem}
+.sm\:w\-auto{width:auto}
+}
+@keyframes fwspin{to{transform:rotate(360deg)}}
   </style>
 </head>
 <body class="min-h-screen pb-32">
 
-  <!-- PANTALLA DE BLOQUEO PIN -->
-  <div id="pinScreen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6">
+  <!-- PANTALLA DE ACCESO: frase familiar, login en servidor + descifrado local -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6 overflow-y-auto">
     <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 mb-4">
       <i class="fa-solid fa-wallet text-2xl text-white"></i>
     </div>
     <h1 class="text-xl font-bold tracking-tight text-white">Family Wallet</h1>
-    <p class="text-sm text-slate-400 mt-1 text-center">Introduce tu PIN de acceso familiar</p>
+    <p id="loginIntro" class="text-sm text-slate-400 mt-1 text-center max-w-xs">Introduce la frase familiar. Los documentos se descifran solo en este móvil.</p>
 
-    <div class="flex gap-4 my-7" id="pinDots">
-      <div class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></div>
-      <div class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></div>
-      <div class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></div>
-      <div class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></div>
-    </div>
+    <form id="loginForm" class="w-full max-w-xs mt-6 space-y-3" onsubmit="unlockVault(event)">
+      <input id="loginPassphrase" type="password" autocomplete="current-password" placeholder="Frase familiar (no un PIN)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      <button id="loginBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">Entrar</button>
+    </form>
 
-    <div class="grid grid-cols-3 gap-4 max-w-[260px] w-full">
-      <button onclick="pressPin('1')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">1</button>
-      <button onclick="pressPin('2')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">2</button>
-      <button onclick="pressPin('3')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">3</button>
-      <button onclick="pressPin('4')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">4</button>
-      <button onclick="pressPin('5')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">5</button>
-      <button onclick="pressPin('6')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">6</button>
-      <button onclick="pressPin('7')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">7</button>
-      <button onclick="pressPin('8')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">8</button>
-      <button onclick="pressPin('9')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">9</button>
-      <button onclick="clearPin()" class="h-16 rounded-2xl bg-slate-900 text-sm font-medium text-slate-400 active:text-white">Borrar</button>
-      <button onclick="pressPin('0')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:bg-indigo-600 text-2xl font-semibold text-white transition">0</button>
-      <button onclick="backspacePin()" class="h-16 rounded-2xl bg-slate-900 text-lg text-slate-400 active:text-white"><i class="fa-solid fa-delete-left"></i></button>
-    </div>
-    <p id="pinError" class="text-xs text-rose-400 mt-4 h-4"></p>
+    <form id="setupForm" class="hidden w-full max-w-xs mt-6 space-y-3" onsubmit="setupVault(event)">
+      <p class="text-xs text-amber-200 bg-amber-500/15 border border-amber-500/40 rounded-xl p-3">Primera puesta en marcha. Elige una frase larga (mínimo 12 caracteres, mejor 4-5 palabras). Si la pierdes, los documentos no se pueden recuperar.</p>
+      <input id="setupToken" type="password" autocomplete="off" placeholder="Código de instalación (Vercel)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      <input id="setupPassphrase" type="password" autocomplete="new-password" placeholder="Frase familiar nueva" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      <input id="setupPassphrase2" type="password" autocomplete="new-password" placeholder="Repite la frase" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      <button id="setupBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">Crear bóveda cifrada</button>
+    </form>
+
+    <p id="loginError" class="text-xs text-rose-400 mt-4 text-center max-w-xs"></p>
+    <p class="text-[10px] text-slate-500 mt-6">Family Wallet v2.0 segura</p>
   </div>
 
   <!-- CABECERA FIJA ARRIBA HASTA CATEGORÍAS -->
@@ -108,7 +418,7 @@
         </div>
 
         <div class="flex items-center gap-1 shrink-0">
-          <button onclick="syncFromMongo(true)" title="Refrescar desde MongoDB" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+          <button onclick="syncVault(true)" title="Sincronizar bóveda cifrada" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
             <i class="fa-solid fa-arrows-rotate text-xs"></i>
           </button>
           <button onclick="togglePrivacyMode()" id="privacyBtn" title="Ocultar/Mostrar datos" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
@@ -183,6 +493,8 @@
       <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">Pulsa el botón + para hacer una foto o importar un PDF/imagen desde tu móvil o Google Drive.</p>
     </div>
   </main>
+
+  <p class="text-center text-[10px] text-slate-500 pb-4">Family Wallet v2.0 segura</p>
 
   <!-- BOTÓN FLOTANTE AÑADIR -->
   <button onclick="openEditorModal()" class="fixed bottom-6 right-5 z-30 w-14 h-14 rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-xl shadow-indigo-500/30 flex items-center justify-center text-2xl active:scale-95 transition">
@@ -311,7 +623,7 @@
 
           <div class="flex gap-2.5 pt-2">
             <button type="button" onclick="closeEditorModal()" class="flex-1 py-3 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm">Cancelar</button>
-            <button type="submit" id="saveDocBtn" class="flex-2 w-2/3 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">Guardar en MongoDB</button>
+            <button type="submit" id="saveDocBtn" class="flex-2 w-2/3 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">Guardar cifrado</button>
           </div>
         </form>
       </div>
@@ -390,26 +702,18 @@
     <div class="min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-5">
         <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-          <h2 class="font-bold text-lg text-white">Ajustes y MongoDB</h2>
+          <h2 class="font-bold text-lg text-white">Ajustes y seguridad</h2>
           <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
 
-        <div class="bg-slate-800/60 rounded-2xl p-3.5 space-y-2.5">
-          <label class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
-            <i class="fa-solid fa-database"></i> Servidor API MongoDB Atlas
-          </label>
-          <input id="settingApiBase" type="text" placeholder="Vacío si usas el mismo dominio Vercel, o http://localhost:3000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
-          <input id="settingFamilyRoom" type="text" placeholder="Bóveda Familiar (ej. familia-martin)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-          <p class="text-[11px] text-slate-400">Usa el mismo nombre de Bóveda Familiar en tu móvil y en el de tu mujer para compartir los documentos en MongoDB.</p>
-        </div>
-
         <div class="bg-slate-800/60 rounded-2xl p-3.5 space-y-2">
-          <label class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> API Key de Google Gemini (Lectura IA)
+          <label class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-lock"></i> Bóveda cifrada
           </label>
-          <input id="settingGeminiKey" type="password" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+          <p id="securityStatus" class="text-[11px] text-slate-400">Servidor con login. En la base de datos solo hay texto cifrado; la frase no se guarda.</p>
+          <button type="button" onclick="lockApp()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Bloquear ahora</button>
         </div>
 
         <div class="bg-slate-800/60 rounded-2xl p-3.5 space-y-2">
@@ -421,27 +725,35 @@
           </div>
         </div>
 
-        <div class="bg-slate-800/60 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-xs font-bold text-slate-200">PIN de acceso (4 dígitos)</p>
-            <p class="text-[11px] text-slate-400">Por defecto: 1234</p>
-          </div>
-          <input id="settingPin" type="text" maxlength="4" pattern="[0-9]{4}" placeholder="1234" class="w-24 text-center bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono tracking-widest" />
+        <div id="legacyBox" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-2xl p-3.5 space-y-2">
+          <p class="text-xs font-bold text-amber-200">Datos antiguos en este móvil</p>
+          <p class="text-[11px] text-slate-300">Hay documentos de la versión anterior sin cifrar en este dispositivo. Impórtalos a la bóveda y se borrarán de aquí.</p>
+          <button type="button" onclick="importLegacyData(true)" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Importar y borrar los antiguos</button>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-download"></i> Exportar Backup
+            <i class="fa-solid fa-download"></i> Copia cifrada
           </button>
           <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-upload"></i> Importar Backup
+            <i class="fa-solid fa-upload"></i> Importar copia
             <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
           </label>
         </div>
 
+        <div class="bg-slate-800/60 rounded-2xl p-3.5 space-y-2">
+          <label class="text-xs font-bold text-slate-200">Cambiar frase familiar</label>
+          <input id="changeCurrentPass" type="password" autocomplete="current-password" placeholder="Frase actual" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <input id="changeNewPass" type="password" autocomplete="new-password" placeholder="Frase nueva (mínimo 12 caracteres)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <input id="changeNewPass2" type="password" autocomplete="new-password" placeholder="Repite la frase nueva" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <button type="button" onclick="changePassphrase()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Cambiar frase y volver a cifrar</button>
+          <p class="text-[11px] text-slate-400">Al cambiarla, los demás móviles tendrán que entrar con la frase nueva.</p>
+        </div>
+
         <button type="button" onclick="saveSettings()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">
-          Guardar Configuración
+          Guardar miembros
         </button>
+        <p class="text-[10px] text-slate-500 text-center">Family Wallet v2.0 segura</p>
       </div>
     </div>
   </div>
@@ -458,16 +770,20 @@
       { id: 'Salud', label: 'Salud', icon: 'fa-heart-pulse', gradient: 'from-emerald-600 to-teal-700' },
       { id: 'Otros', label: 'Otros', icon: 'fa-folder-closed', gradient: 'from-amber-600 to-orange-700' }
     ];
-    const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+    // ===== Seguridad v2.0 =====
+    // La frase familiar nunca se guarda ni se envía. En el móvil se derivan dos
+    // claves distintas: una solo para entrar en el servidor y otra AES-GCM para
+    // cifrar. El servidor y MongoDB solo ven texto cifrado.
+    const APP_VERSION = '2.0 segura';
+    const PBKDF2_ITERATIONS = 600000;
+    const AUTO_LOCK_MS = 5 * 60 * 1000;
+    const CACHE_KEY = 'fw_vault_cache_v2';
+    const PARAMS_KEY = 'fw_auth_params_v2';
 
     let state = {
-      pin: localStorage.getItem('fw_pin') || '1234',
-      members: JSON.parse(localStorage.getItem('fw_members') || 'null') || [...DEFAULT_MEMBERS],
-      documents: JSON.parse(localStorage.getItem('fw_docs') || '[]'),
-      deletedIds: JSON.parse(localStorage.getItem('fw_deleted_ids') || '[]'),
-      geminiKey: localStorage.getItem('fw_gemini_key') || '',
-      apiBase: localStorage.getItem('fw_api_base') || '',
-      familyRoom: localStorage.getItem('fw_family_room') || 'familia-martin',
+      members: [...DEFAULT_MEMBERS],
+      documents: [],
+      deletedIds: [],
       selectedMember: 'Todos',
       selectedCategory: 'Todas',
       privacyMode: false,
@@ -476,190 +792,391 @@
       expiringOnly: false,
       currentViewingId: null,
       tempFront: null,
-      tempBack: null
+      tempBack: null,
+      unlocked: false,
+      vaultVersion: 0,
+      salt: '',
+      iterations: PBKDF2_ITERATIONS,
+      pendingSave: false,
+      offline: false
     };
+    let cryptoKey = null;
+    let authKeyB64 = null;
+    let autoLockTimer = null;
 
-    let enteredPin = '';
-
-    function getApiUrl(path) {
-      const base = (state.apiBase || '').trim().replace(/\/$/, '');
-      if (base && (window.location.protocol === 'https:' || window.location.protocol === 'http:') && base.startsWith('http://') && window.location.hostname !== 'localhost') {
-        return path;
+    function bytesToB64(bytes) {
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
       }
-      return `${base}${path}`;
+      return btoa(bin);
     }
-
-    function persistLocalState() {
-      localStorage.setItem('fw_docs', JSON.stringify(state.documents));
-      localStorage.setItem('fw_deleted_ids', JSON.stringify(state.deletedIds));
-      localStorage.setItem('fw_members', JSON.stringify(state.members));
+    function b64ToBytes(b64) {
+      const bin = atob(String(b64 || ''));
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
     }
-
+    async function sha256Hex(bytes) {
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    async function deriveKeys(passphrase, saltB64, iterations) {
+      const material = await crypto.subtle.importKey(
+        'raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveBits']
+      );
+      const bits = new Uint8Array(await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: b64ToBytes(saltB64), iterations, hash: 'SHA-256' }, material, 512
+      ));
+      const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+      return { key, authKeyB64: bytesToB64(bits.slice(32, 64)), authHash: await sha256Hex(bits.slice(32, 64)) };
+    }
+    async function encryptPayload(payload, key, saltB64, iterations) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const plain = new TextEncoder().encode(JSON.stringify(payload));
+      const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+      return {
+        v: 1, alg: 'AES-GCM-256', kdf: 'PBKDF2-SHA256', iterations,
+        salt: saltB64, iv: bytesToB64(iv), ciphertext: bytesToB64(cipher)
+      };
+    }
+    async function decryptBlob(blob, key) {
+      if (!blob || blob.v !== 1 || blob.alg !== 'AES-GCM-256') throw new Error('Formato de bóveda no válido');
+      const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToBytes(blob.iv) }, key, b64ToBytes(blob.ciphertext)
+      );
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+    function currentPayload() {
+      return {
+        members: state.members,
+        documents: state.documents,
+        deletedIds: state.deletedIds,
+        updatedAt: Date.now()
+      };
+    }
+    function applyPayload(payload) {
+      state.members = Array.isArray(payload.members) && payload.members.length ? payload.members : [...DEFAULT_MEMBERS];
+      state.documents = (Array.isArray(payload.documents) ? payload.documents : []).map(sanitizeDoc).filter(Boolean);
+      state.deletedIds = Array.isArray(payload.deletedIds) ? payload.deletedIds.filter(validId) : [];
+      const deleted = new Set(state.deletedIds);
+      state.documents = state.documents.filter(d => !deleted.has(d.id));
+    }
+    function validId(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(id); }
+    function validAttachment(att) {
+      if (!att || typeof att.data !== 'string') return null;
+      const ok = att.isPdf
+        ? /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/.test(att.data)
+        : /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(att.data);
+      if (!ok) return null;
+      return { isPdf: !!att.isPdf, name: String(att.name || (att.isPdf ? 'documento.pdf' : 'foto.jpg')).slice(0, 120), data: att.data };
+    }
+    function sanitizeDoc(doc) {
+      if (!doc || typeof doc !== 'object') return null;
+      const id = validId(doc.id) ? doc.id : ('doc_' + crypto.randomUUID().replace(/-/g, ''));
+      return {
+        id,
+        member: String(doc.member || DEFAULT_MEMBERS[0]).slice(0, 60),
+        category: CATEGORIES.some(c => c.id === doc.category) ? doc.category : 'Otros',
+        title: String(doc.title || 'Documento').slice(0, 120),
+        number: String(doc.number || '').slice(0, 80),
+        expiry: /^\d{4}-\d{2}-\d{2}$/.test(doc.expiry || '') ? doc.expiry : '',
+        phone: String(doc.phone || '').replace(/[^0-9+ ]/g, '').slice(0, 30),
+        notes: String(doc.notes || '').slice(0, 2000),
+        front: validAttachment(doc.front),
+        back: validAttachment(doc.back),
+        updatedAt: Number(doc.updatedAt) || 0
+      };
+    }
     function mergeDocumentsById(localDocs, remoteDocs, deletedIds = []) {
       const deletedSet = new Set(deletedIds || []);
       const map = new Map();
-
-      (remoteDocs || []).forEach(doc => {
-        if (!doc || !doc.id) return;
-        map.set(doc.id, { ...doc, updatedAt: Number(doc.updatedAt) || 0 });
-      });
-
+      (remoteDocs || []).forEach(doc => { if (doc && doc.id) map.set(doc.id, doc); });
       (localDocs || []).forEach(doc => {
-        if (!doc || !doc.id) return;
-        const localDoc = { ...doc, updatedAt: Number(doc.updatedAt) || 0 };
+        if (!doc || !doc.id || deletedSet.has(doc.id)) return;
         const existing = map.get(doc.id);
-        if (!existing) {
-          if (!deletedSet.has(doc.id)) {
-            map.set(doc.id, localDoc);
-          }
-        } else if (localDoc.updatedAt >= existing.updatedAt) {
-          map.set(doc.id, localDoc);
-        }
+        if (!existing || (Number(doc.updatedAt) || 0) >= (Number(existing.updatedAt) || 0)) map.set(doc.id, doc);
       });
-
-      return Array.from(map.values()).sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+      return Array.from(map.values())
+        .filter(d => !deletedSet.has(d.id))
+        .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+    }
+    function mergePayloads(a, b) {
+      const deletedIds = Array.from(new Set([...(a.deletedIds || []), ...(b.deletedIds || [])]));
+      return {
+        members: Array.from(new Set([...(a.members || []), ...(b.members || [])])).filter(Boolean),
+        documents: mergeDocumentsById(a.documents || [], b.documents || [], deletedIds),
+        deletedIds,
+        updatedAt: Date.now()
+      };
     }
 
-    async function pushMergedToMongo(room, mergedDocs, mergedMembers) {
-      try {
-        await fetch(getApiUrl(`/api/wallet/${room}/sync-bulk`), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            documents: mergedDocs,
-            members: mergedMembers,
-            geminiKey: state.geminiKey
-          })
-        });
-      } catch (e) {}
+    async function api(action, options = {}) {
+      const res = await fetch(`/api/wallet?action=${encodeURIComponent(action)}`, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Family-Wallet': '1' },
+        ...options
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || `Error del servidor (${res.status})`);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
     }
-
-    async function syncFromMongo(manual = false) {
+    function setSyncBadge(mode) {
       const badge = document.getElementById('syncBadge');
-      const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
-      const url = getApiUrl(`/api/wallet/${room}`);
+      if (!badge) return;
+      const dot = mode === 'sync' ? 'bg-emerald-400' : 'bg-amber-400';
+      const label = mode === 'sync' ? 'Cifrado' : (mode === 'pending' ? 'Pendiente' : 'Local cifrado');
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot}"></span> ${label}`;
+    }
+    function saveCache(blob, pending) {
       try {
-        const res = await fetch(url);
-        if (!res.ok) {
-          let errBody = '';
-          try { errBody = await res.text(); } catch (_) {}
-          throw new Error(`HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 60) : ''}`);
-        }
-        const contentType = res.headers.get('content-type') || '';
-        if (!contentType.includes('application/json')) {
-          throw new Error('La ruta /api/wallet no devolvió JSON (revisa el backend en Vercel)');
-        }
-        const data = await res.json();
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ blob, version: state.vaultVersion, pending: !!pending, savedAt: Date.now() }));
+      } catch (e) { /* caché llena: la bóveda del servidor sigue siendo la buena */ }
+    }
+    function readCache() {
+      try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return null; }
+    }
 
-        const beforeCount = state.documents.length;
-        const remoteDocs = Array.isArray(data.documents) ? data.documents : [];
-        const mergedDocs = mergeDocumentsById(state.documents, remoteDocs, state.deletedIds);
-        const mergedMembers = Array.from(new Set([
-          ...(Array.isArray(data.members) ? data.members : []),
-          ...(state.members || [])
-        ])).filter(Boolean);
-
-        state.documents = mergedDocs;
-        if (mergedMembers.length > 0) state.members = mergedMembers;
-        if (data.geminiKey && !state.geminiKey) {
-          state.geminiKey = data.geminiKey;
-          localStorage.setItem('fw_gemini_key', state.geminiKey);
-        }
-
-        persistLocalState();
-        if (mergedDocs.length !== remoteDocs.length || state.deletedIds.length > 0) {
-          await pushMergedToMongo(room, state.documents, state.members);
-        }
-
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Sync';
-        renderTabs();
-        renderDocuments();
-        if (manual) {
-          const added = Math.max(0, state.documents.length - beforeCount);
-          showToast(added > 0 ? `Sincronizado (+${added} doc(s) fusionados)` : 'Sincronizado sin pérdidas');
-        }
+    async function saveVault() {
+      if (!state.unlocked || !cryptoKey) return false;
+      const blob = await encryptPayload(currentPayload(), cryptoKey, state.salt, state.iterations);
+      state.pendingSave = true;
+      saveCache(blob, true);
+      try {
+        const res = await api('vault', {
+          method: 'PUT',
+          body: JSON.stringify({ blob, baseVersion: state.vaultVersion })
+        });
+        state.vaultVersion = res.version;
+        state.pendingSave = false;
+        state.offline = false;
+        saveCache(blob, false);
+        setSyncBadge('sync');
+        return true;
       } catch (err) {
-        const reason = err && err.message ? err.message : 'Error de red';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local';
-        if (manual) showToast(`Sin sync (${reason.slice(0, 75)})`);
+        if (err.status === 409) return syncVault(false, true);
+        if (err.status === 401) { showToast('Sesión caducada: bloquea y entra de nuevo'); }
+        else showToast('Guardado cifrado en este móvil (pendiente de servidor)');
+        setSyncBadge('pending');
+        return false;
       }
     }
 
-    async function saveDocToMongo(docObj) {
-      state.deletedIds = state.deletedIds.filter(x => x !== docObj.id);
-      persistLocalState();
-      const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
+    async function syncVault(manual = false, retrySave = false) {
+      if (!state.unlocked || !cryptoKey) return false;
       try {
-        const res = await fetch(getApiUrl(`/api/wallet/${room}/doc`), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(docObj)
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        document.getElementById('syncBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Sync';
-      } catch (e) {
-        showToast('Guardado en local (pendiente de servidor MongoDB)');
-      }
-    }
-
-    async function deleteDocFromMongo(id) {
-      if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
-      persistLocalState();
-      const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
-      try {
-        await fetch(getApiUrl(`/api/wallet/${room}/doc/${encodeURIComponent(id)}`), { method: 'DELETE' });
-      } catch (e) {}
-    }
-
-    async function saveConfigToMongo() {
-      persistLocalState();
-      const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
-      try {
-        await fetch(getApiUrl(`/api/wallet/${room}/config`), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ members: state.members, geminiKey: state.geminiKey })
-        });
-      } catch (e) {}
-    }
-
-    function pressPin(digit) {
-      if (enteredPin.length >= 4) return;
-      enteredPin += digit;
-      updatePinDots();
-      if (enteredPin.length === 4) {
-        if (enteredPin === state.pin) {
-          document.getElementById('pinScreen').classList.add('hidden');
-          enteredPin = '';
-          updatePinDots();
-        } else {
-          document.getElementById('pinError').textContent = 'PIN incorrecto';
-          setTimeout(() => {
-            enteredPin = '';
-            updatePinDots();
-            document.getElementById('pinError').textContent = '';
-          }, 700);
+        const data = await api('vault');
+        state.offline = false;
+        if (!data.blob) {
+          state.vaultVersion = data.version || 0;
+          return saveVault();
         }
-      }
-    }
-    function backspacePin() { enteredPin = enteredPin.slice(0, -1); updatePinDots(); }
-    function clearPin() { enteredPin = ''; updatePinDots(); }
-    function updatePinDots() {
-      const dots = document.getElementById('pinDots').children;
-      for (let i = 0; i < 4; i++) {
-        if (i < enteredPin.length) {
-          dots[i].classList.add('bg-indigo-500', 'border-indigo-400', 'scale-110');
-          dots[i].classList.remove('border-slate-600');
-        } else {
-          dots[i].classList.remove('bg-indigo-500', 'border-indigo-400', 'scale-110');
-          dots[i].classList.add('border-slate-600');
+        const remotePayload = await decryptBlob(data.blob, cryptoKey);
+        if (state.pendingSave || retrySave) {
+          applyPayload(mergePayloads(currentPayload(), remotePayload));
+          state.vaultVersion = data.version;
+          renderTabs(); renderDocuments();
+          return saveVault();
         }
+        if (data.version !== state.vaultVersion) {
+          applyPayload(remotePayload);
+          state.vaultVersion = data.version;
+          saveCache(data.blob, false);
+          renderTabs(); renderDocuments();
+        }
+        setSyncBadge('sync');
+        if (manual) showToast('Sincronizado (cifrado)');
+        return true;
+      } catch (err) {
+        setSyncBadge(state.pendingSave ? 'pending' : 'local');
+        if (manual) showToast(err.status === 401 ? 'Sesión caducada: bloquea y entra de nuevo' : 'Sin conexión con el servidor');
+        return false;
       }
     }
-    function lockApp() {
-      enteredPin = '';
-      updatePinDots();
-      document.getElementById('pinScreen').classList.remove('hidden');
+
+    function wipeLegacySecrets() {
+      // La versión anterior guardaba PIN y clave de IA en claro y los sincronizaba.
+      ['fw_pin', 'fw_gemini_key', 'fw_family_room', 'fw_api_base'].forEach(k => localStorage.removeItem(k));
+    }
+    function legacyData() {
+      try {
+        const documents = JSON.parse(localStorage.getItem('fw_docs') || '[]');
+        const members = JSON.parse(localStorage.getItem('fw_members') || '[]');
+        const deletedIds = JSON.parse(localStorage.getItem('fw_deleted_ids') || '[]');
+        if (!Array.isArray(documents) || documents.length === 0) return null;
+        return { documents, members: Array.isArray(members) ? members : [], deletedIds: Array.isArray(deletedIds) ? deletedIds : [] };
+      } catch (e) { return null; }
+    }
+    async function importLegacyData(manual = false) {
+      const legacy = legacyData();
+      if (!legacy) { if (manual) showToast('No hay datos antiguos en este móvil'); return false; }
+      applyPayload(mergePayloads(currentPayload(), legacy));
+      renderTabs(); renderDocuments();
+      const saved = await saveVault();
+      if (saved) {
+        ['fw_docs', 'fw_members', 'fw_deleted_ids'].forEach(k => localStorage.removeItem(k));
+        const box = document.getElementById('legacyBox');
+        if (box) box.classList.add('hidden');
+        showToast('Datos antiguos importados a la bóveda cifrada');
+        return true;
+      }
+      showToast('Importados en este móvil; se borrarán los antiguos cuando el servidor confirme');
+      return false;
+    }
+
+    function startAutoLock() {
+      clearTimeout(autoLockTimer);
+      if (!state.unlocked) return;
+      autoLockTimer = setTimeout(() => lockApp(), AUTO_LOCK_MS);
+    }
+    ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (state.unlocked) startAutoLock(); }, { passive: true }));
+
+    async function afterUnlock() {
+      state.unlocked = true;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('loginPassphrase').value = '';
+      document.getElementById('loginError').textContent = '';
+      renderTabs(); renderDocuments();
+      setSyncBadge(state.offline ? 'local' : 'sync');
+      startAutoLock();
+      if (legacyData() && confirm('Hay documentos de la versión anterior sin cifrar en este móvil. ¿Los importo ahora a la bóveda cifrada y borro los antiguos?')) {
+        await importLegacyData(false);
+      }
+    }
+
+    async function unlockVault(event) {
+      event.preventDefault();
+      const passphrase = document.getElementById('loginPassphrase').value;
+      const errorEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      if (!passphrase) return;
+      btn.disabled = true; btn.textContent = 'Descifrando...'; errorEl.textContent = '';
+      try {
+        let params = null;
+        try {
+          params = await api('auth-params');
+          if (params.setupRequired) throw Object.assign(new Error('setup'), { status: 409 });
+          localStorage.setItem(PARAMS_KEY, JSON.stringify({ salt: params.salt, iterations: params.iterations }));
+        } catch (err) {
+          if (err.status === 409) { showSetup(); return; }
+          params = JSON.parse(localStorage.getItem(PARAMS_KEY) || 'null');
+          if (!params) throw new Error('No se llega al servidor. Revisa la conexión y que la API segura está desplegada.');
+          state.offline = true;
+        }
+        state.salt = params.salt;
+        state.iterations = params.iterations;
+        const derived = await deriveKeys(passphrase, state.salt, state.iterations);
+        cryptoKey = derived.key;
+        authKeyB64 = derived.authKeyB64;
+
+        if (!state.offline) {
+          await api('login', { method: 'POST', body: JSON.stringify({ authKey: authKeyB64 }) });
+          const data = await api('vault');
+          state.vaultVersion = data.version || 0;
+          const cache = readCache();
+          if (data.blob) {
+            let payload = await decryptBlob(data.blob, cryptoKey);
+            if (cache && cache.pending && cache.blob && cache.blob.salt === state.salt) {
+              try { payload = mergePayloads(await decryptBlob(cache.blob, cryptoKey), payload); state.pendingSave = true; } catch (e) {}
+            }
+            applyPayload(payload);
+            if (state.pendingSave) await saveVault(); else saveCache(data.blob, false);
+          } else {
+            applyPayload({ members: [...DEFAULT_MEMBERS], documents: [], deletedIds: [] });
+            await saveVault();
+          }
+        } else {
+          const cache = readCache();
+          if (!cache || !cache.blob) throw new Error('Sin conexión y sin copia cifrada en este móvil todavía.');
+          applyPayload(await decryptBlob(cache.blob, cryptoKey));
+          state.vaultVersion = cache.version || 0;
+          state.pendingSave = !!cache.pending;
+        }
+        await afterUnlock();
+      } catch (err) {
+        cryptoKey = null; authKeyB64 = null;
+        errorEl.textContent = err.status === 401
+          ? 'Frase incorrecta o demasiados intentos. Espera y prueba de nuevo.'
+          : (err.message || 'No se pudo entrar');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Entrar';
+      }
+    }
+
+    function showSetup() {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('setupForm').classList.remove('hidden');
+      document.getElementById('loginIntro').textContent = 'Primera vez: crea la bóveda cifrada de la familia.';
+    }
+    async function setupVault(event) {
+      event.preventDefault();
+      const token = document.getElementById('setupToken').value.trim();
+      const pass = document.getElementById('setupPassphrase').value;
+      const pass2 = document.getElementById('setupPassphrase2').value;
+      const errorEl = document.getElementById('loginError');
+      const btn = document.getElementById('setupBtn');
+      if (pass.length < 12) { errorEl.textContent = 'La frase debe tener al menos 12 caracteres. Mejor 4-5 palabras.'; return; }
+      if (pass !== pass2) { errorEl.textContent = 'Las dos frases no coinciden.'; return; }
+      btn.disabled = true; btn.textContent = 'Creando bóveda...'; errorEl.textContent = '';
+      try {
+        state.salt = bytesToB64(crypto.getRandomValues(new Uint8Array(16)));
+        state.iterations = PBKDF2_ITERATIONS;
+        const derived = await deriveKeys(pass, state.salt, state.iterations);
+        cryptoKey = derived.key; authKeyB64 = derived.authKeyB64;
+        applyPayload({ members: [...DEFAULT_MEMBERS], documents: [], deletedIds: [] });
+        const blob = await encryptPayload(currentPayload(), cryptoKey, state.salt, state.iterations);
+        const res = await api('setup', {
+          method: 'POST',
+          body: JSON.stringify({ setupToken: token, salt: state.salt, iterations: state.iterations, authHash: derived.authHash, blob })
+        });
+        state.vaultVersion = res.version;
+        localStorage.setItem(PARAMS_KEY, JSON.stringify({ salt: state.salt, iterations: state.iterations }));
+        saveCache(blob, false);
+        document.getElementById('setupToken').value = '';
+        document.getElementById('setupPassphrase').value = '';
+        document.getElementById('setupPassphrase2').value = '';
+        await afterUnlock();
+        showToast('Bóveda creada. Quita el código de instalación de Vercel (guía, paso final).');
+      } catch (err) {
+        cryptoKey = null; authKeyB64 = null;
+        errorEl.textContent = err.message || 'No se pudo crear la bóveda';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Crear bóveda cifrada';
+      }
+    }
+
+    async function lockApp() {
+      const wasUnlocked = state.unlocked;
+      state.unlocked = false;
+      cryptoKey = null; authKeyB64 = null;
+      state.documents = []; state.deletedIds = []; state.members = [...DEFAULT_MEMBERS];
+      state.selectedPackIds.clear(); state.currentViewingId = null;
+      state.tempFront = null; state.tempBack = null;
+      clearTimeout(autoLockTimer);
+      ['editorModal', 'viewerModal', 'settingsModal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('setupForm').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginPassphrase').value = '';
+      renderTabs(); renderDocuments();
+      if (wasUnlocked) { try { await api('logout', { method: 'POST', body: '{}' }); } catch (e) {} }
+    }
+
+    async function initAuth() {
+      wipeLegacySecrets();
+      renderTabs(); renderDocuments();
+      try {
+        const params = await api('auth-params');
+        if (params.setupRequired) showSetup();
+        else localStorage.setItem(PARAMS_KEY, JSON.stringify({ salt: params.salt, iterations: params.iterations }));
+      } catch (err) {
+        document.getElementById('loginError').textContent = 'Sin conexión con el servidor seguro. Si ya entraste antes en este móvil, puedes abrir tu copia cifrada con la frase.';
+      }
     }
 
     function getMemberAlertLevel(memberName) {
@@ -691,7 +1208,7 @@
         const dotHtml = dotColor
           ? `<span class="w-2 h-2 rounded-full ${dotColor} shrink-0 shadow-sm"></span>`
           : '';
-        return `<button onclick="selectMember('${escapeAttr(m)}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition ${active ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(m)}${dotHtml}</button>`;
+        return `<button onclick="selectMember(decodeURIComponent('${encodeURIComponent(m).replace(/'/g, '%27')}'))" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition ${active ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(m)}${dotHtml}</button>`;
       }).join('');
 
       const catContainer = document.getElementById('categoryTabs');
@@ -775,7 +1292,7 @@
         const maskClass = state.privacyMode ? 'masked-text' : '';
 
         return `
-          <div onclick="handleCardClick('${doc.id}')" class="wallet-card cursor-pointer rounded-t-3xl rounded-b-2xl p-4 bg-gradient-to-br ${catObj.gradient} relative overflow-hidden border ${isSelected ? 'ring-4 ring-white border-white z-10' : 'border-white/20'}">
+          <div onclick="handleCardClick('${validId(doc.id) ? doc.id : ''}')" class="wallet-card cursor-pointer rounded-t-3xl rounded-b-2xl p-4 bg-gradient-to-br ${catObj.gradient} relative overflow-hidden border ${isSelected ? 'ring-4 ring-white border-white z-10' : 'border-white/20'}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-8 h-8 rounded-xl bg-black/25 flex items-center justify-center text-white text-xs shrink-0">
@@ -800,7 +1317,7 @@
                 <p class="font-mono font-bold text-sm text-white truncate ${maskClass}">${doc.number ? escapeHtml(doc.number) : 'Sin número'}</p>
               </div>
               ${doc.number ? `
-                <button type="button" onclick="event.stopPropagation(); copyText('${escapeAttr(doc.number)}')" class="px-2.5 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 text-white text-xs font-semibold flex items-center gap-1 shrink-0">
+                <button type="button" onclick="event.stopPropagation(); copyText(decodeURIComponent('${encodeURIComponent(doc.number).replace(/'/g, '%27')}'))" class="px-2.5 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 text-white text-xs font-semibold flex items-center gap-1 shrink-0">
                   <i class="fa-regular fa-copy"></i> Copiar
                 </button>
               ` : ''}
@@ -891,27 +1408,34 @@
       const attContainer = document.getElementById('viewerAttachments');
       attContainer.innerHTML = '';
       [doc.front, doc.back].forEach((att, idx) => {
-        if (!att) return;
+        const clean = validAttachment(att);
+        if (!clean) return;
         const label = idx === 0 ? 'Anverso / Documento principal' : 'Reverso';
-        if (att.isPdf) {
-          attContainer.innerHTML += `
-            <div class="bg-slate-800 rounded-2xl p-3.5 border border-slate-700 flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <i class="fa-solid fa-file-pdf text-rose-400 text-2xl"></i>
-                <div>
-                  <p class="text-xs font-semibold text-white">${label}</p>
-                  <p class="text-[11px] text-slate-400">${escapeHtml(att.name || 'Documento.pdf')}</p>
-                </div>
-              </div>
-              <a href="${att.data}" download="${escapeAttr(att.name || 'documento.pdf')}" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Abrir PDF</a>
-            </div>`;
+        const wrap = document.createElement('div');
+        if (clean.isPdf) {
+          wrap.className = 'bg-slate-800 rounded-2xl p-3.5 border border-slate-700 flex items-center justify-between';
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-3';
+          const icon = document.createElement('i');
+          icon.className = 'fa-solid fa-file-pdf text-rose-400 text-2xl';
+          const texts = document.createElement('div');
+          const p1 = document.createElement('p'); p1.className = 'text-xs font-semibold text-white'; p1.textContent = label;
+          const p2 = document.createElement('p'); p2.className = 'text-[11px] text-slate-400'; p2.textContent = clean.name;
+          texts.append(p1, p2); left.append(icon, texts);
+          const link = document.createElement('a');
+          link.href = clean.data; link.download = clean.name;
+          link.className = 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold';
+          link.textContent = 'Abrir PDF';
+          wrap.append(left, link);
         } else {
-          attContainer.innerHTML += `
-            <div class="space-y-1">
-              <p class="text-[11px] font-medium text-slate-400">${label}</p>
-              <img src="${att.data}" class="w-full rounded-2xl border border-slate-700 shadow-md" />
-            </div>`;
+          wrap.className = 'space-y-1';
+          const p = document.createElement('p'); p.className = 'text-[11px] font-medium text-slate-400'; p.textContent = label;
+          const img = document.createElement('img');
+          img.src = clean.data; img.alt = label;
+          img.className = 'w-full rounded-2xl border border-slate-700 shadow-md';
+          wrap.append(p, img);
         }
+        attContainer.appendChild(wrap);
       });
 
       document.getElementById('viewerModal').classList.remove('hidden');
@@ -942,7 +1466,7 @@
       closeViewerModal();
       renderTabs();
       renderDocuments();
-      await deleteDocFromMongo(id);
+      await saveVault();
       showToast('Documento eliminado');
     }
 
@@ -1178,58 +1702,31 @@
     async function extractWithGeminiAI() {
       const targetAtt = (state.tempFront && !state.tempFront.isPdf) ? state.tempFront : ((state.tempBack && !state.tempBack.isPdf) ? state.tempBack : null);
       if (!targetAtt) { showToast('Sube o haz primero una foto del documento'); return; }
-
-      const activeKey = (state.geminiKey || '').trim();
-      if (!activeKey) { showToast('Configura tu API Key de Gemini en Ajustes (⚙️)'); openSettingsModal(); return; }
-
       const parsedMedia = parseDataUrlParts(targetAtt.data);
       if (!parsedMedia || !parsedMedia.mimeType.startsWith('image/')) {
         showToast('La imagen cargada no tiene un formato válido');
         return;
       }
+      if (!confirm('La lectura con IA envía esta foto al servicio de IA a través de tu servidor. ¿Continuar?')) return;
 
       const btn = document.getElementById('aiExtractBtn');
       const statusTxt = document.getElementById('aiStatusText');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Leyendo...';
-      statusTxt.textContent = `Analizando imagen con ${GEMINI_MODEL}...`;
-
+      statusTxt.textContent = 'Analizando imagen en el servidor...';
       try {
-        const prompt = `Analiza este documento oficial o tarjeta familiar español/internacional. Devuelve ÚNICAMENTE un JSON válido sin bloques markdown con estas claves exactas:
-{
-  "category": "una de estas opciones exactas: DNI, Pasaporte, Carnet conducir, Salud, Otros",
-  "title": "nombre corto descriptivo (ej: DNI, Pasaporte, Tarjeta Seguridad Social, Seguro Adeslas)",
-  "number": "número principal de documento, DNI, pasaporte, SIP, número de afiliación o póliza",
-  "expiry": "fecha de caducidad en formato YYYY-MM-DD o cadena vacía si no tiene",
-  "phone": "teléfono de asistencia o urgencias si aparece, o cadena vacía",
-  "notes": "datos secundarios útiles como número de soporte/IDESP, grupo sanguíneo, clase de permiso o titular"
-}`;
-
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(activeKey)}`;
-        const resp = await fetch(endpoint, {
+        // La clave de IA vive solo en el servidor; nunca llega a este móvil.
+        const data = await api('gemini', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: parsedMedia.mimeType, data: parsedMedia.base64Data } }] }],
-            generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
-          })
+          body: JSON.stringify({ mimeType: parsedMedia.mimeType, base64Data: parsedMedia.base64Data })
         });
-
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          throw new Error(data.error?.message || `Error HTTP ${resp.status}`);
-        }
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
-        const parsed = JSON.parse(cleaned);
-
+        const parsed = data.result || {};
         if (parsed.category && CATEGORIES.some(c => c.id === parsed.category)) document.getElementById('docCategory').value = parsed.category;
-        if (parsed.title) document.getElementById('docTitle').value = parsed.title;
-        if (parsed.number) document.getElementById('docNumber').value = parsed.number;
-        if (parsed.expiry) document.getElementById('docExpiry').value = parsed.expiry;
-        if (parsed.phone) document.getElementById('docPhone').value = parsed.phone;
-        if (parsed.notes) document.getElementById('docNotes').value = parsed.notes;
-
+        if (parsed.title) document.getElementById('docTitle').value = String(parsed.title).slice(0, 120);
+        if (parsed.number) document.getElementById('docNumber').value = String(parsed.number).slice(0, 80);
+        if (parsed.expiry && /^\d{4}-\d{2}-\d{2}$/.test(parsed.expiry)) document.getElementById('docExpiry').value = parsed.expiry;
+        if (parsed.phone) document.getElementById('docPhone').value = String(parsed.phone).slice(0, 30);
+        if (parsed.notes) document.getElementById('docNotes').value = String(parsed.notes).slice(0, 2000);
         statusTxt.textContent = '¡Datos rellenados! Revisa y guarda.';
         showToast('Documento leído con IA');
       } catch (err) {
@@ -1248,7 +1745,7 @@
       btn.disabled = true;
       btn.textContent = 'Guardando...';
 
-      const id = document.getElementById('docId').value || ('doc_' + Date.now());
+      const id = document.getElementById('docId').value || ('doc_' + crypto.randomUUID().replace(/-/g, ''));
       const docObj = {
         id,
         member: document.getElementById('docMember').value,
@@ -1267,9 +1764,9 @@
       if (idx >= 0) state.documents[idx] = docObj;
       else state.documents.unshift(docObj);
 
-      await saveDocToMongo(docObj);
+      await saveVault();
       btn.disabled = false;
-      btn.textContent = 'Guardar en MongoDB';
+      btn.textContent = 'Guardar cifrado';
       closeEditorModal();
       renderTabs();
       renderDocuments();
@@ -1277,10 +1774,10 @@
     }
 
     function openSettingsModal() {
-      document.getElementById('settingApiBase').value = state.apiBase;
-      document.getElementById('settingFamilyRoom').value = state.familyRoom;
-      document.getElementById('settingGeminiKey').value = state.geminiKey;
-      document.getElementById('settingPin').value = state.pin;
+      document.getElementById('securityStatus').textContent = state.offline
+        ? 'Sin conexión: estás viendo la copia cifrada de este móvil. Los cambios se subirán al sincronizar.'
+        : 'Sesión del servidor activa. En la base de datos solo hay texto cifrado; la frase no se guarda.';
+      document.getElementById('legacyBox').classList.toggle('hidden', !legacyData());
       renderSettingsMembers();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
@@ -1297,7 +1794,7 @@
 
     function addMember() {
       const input = document.getElementById('newMemberInput');
-      const val = input.value.trim();
+      const val = input.value.trim().slice(0, 60);
       if (!val || state.members.includes(val)) return;
       state.members.push(val);
       input.value = '';
@@ -1306,56 +1803,88 @@
     function removeMember(index) { state.members.splice(index, 1); renderSettingsMembers(); }
 
     async function saveSettings() {
-      state.apiBase = document.getElementById('settingApiBase').value.trim();
-      state.familyRoom = document.getElementById('settingFamilyRoom').value.trim() || 'familia-martin';
-      state.geminiKey = document.getElementById('settingGeminiKey').value.trim();
-      const newPin = document.getElementById('settingPin').value.trim();
-      if (/^[0-9]{4}$/.test(newPin)) state.pin = newPin;
-
-      localStorage.setItem('fw_api_base', state.apiBase);
-      localStorage.setItem('fw_family_room', state.familyRoom);
-      localStorage.setItem('fw_gemini_key', state.geminiKey);
-      localStorage.setItem('fw_pin', state.pin);
-      await saveConfigToMongo();
-
       closeSettingsModal();
       renderTabs();
       renderDocuments();
-      await syncFromMongo(false);
-      showToast('Configuración guardada');
+      const saved = await saveVault();
+      showToast(saved ? 'Miembros guardados (cifrado)' : 'Miembros guardados en este móvil (pendiente de servidor)');
     }
 
-    function exportBackupJSON() {
-      const payload = { exportedAt: new Date().toISOString(), members: state.members, documents: state.documents };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
+    async function changePassphrase() {
+      const current = document.getElementById('changeCurrentPass').value;
+      const next = document.getElementById('changeNewPass').value;
+      const next2 = document.getElementById('changeNewPass2').value;
+      if (next.length < 12) { showToast('La frase nueva debe tener al menos 12 caracteres'); return; }
+      if (next !== next2) { showToast('Las frases nuevas no coinciden'); return; }
+      try {
+        const check = await deriveKeys(current, state.salt, state.iterations);
+        if (check.authKeyB64 !== authKeyB64) { showToast('La frase actual no es correcta'); return; }
+        if (!confirm('Se volverá a cifrar todo con la frase nueva y los demás móviles tendrán que entrar con ella. ¿Continuar?')) return;
+        const newSalt = bytesToB64(crypto.getRandomValues(new Uint8Array(16)));
+        const derived = await deriveKeys(next, newSalt, PBKDF2_ITERATIONS);
+        const blob = await encryptPayload(currentPayload(), derived.key, newSalt, PBKDF2_ITERATIONS);
+        const res = await api('change-passphrase', {
+          method: 'POST',
+          body: JSON.stringify({ salt: newSalt, iterations: PBKDF2_ITERATIONS, authHash: derived.authHash, blob, baseVersion: state.vaultVersion })
+        });
+        state.salt = newSalt;
+        state.iterations = PBKDF2_ITERATIONS;
+        state.vaultVersion = res.version;
+        cryptoKey = derived.key;
+        authKeyB64 = derived.authKeyB64;
+        state.pendingSave = false;
+        localStorage.setItem(PARAMS_KEY, JSON.stringify({ salt: state.salt, iterations: state.iterations }));
+        saveCache(blob, false);
+        ['changeCurrentPass', 'changeNewPass', 'changeNewPass2'].forEach(id => document.getElementById(id).value = '');
+        closeSettingsModal();
+        showToast('Frase cambiada y bóveda vuelta a cifrar');
+      } catch (err) {
+        showToast(err.status === 409 ? 'Otro móvil guardó antes: sincroniza y prueba otra vez' : 'No se pudo cambiar la frase (¿sin conexión?)');
+      }
+    }
+
+    async function exportBackupJSON() {
+      if (!cryptoKey) return;
+      const blob = await encryptPayload(currentPayload(), cryptoKey, state.salt, state.iterations);
+      const payload = { type: 'family-wallet-encrypted-backup', exportedAt: new Date().toISOString(), blob };
+      const file = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(file);
       const a = document.createElement('a');
-      a.href = url; a.download = `family-wallet-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url; a.download = `family-wallet-copia-cifrada-${new Date().toISOString().slice(0,10)}.json`;
       a.click(); URL.revokeObjectURL(url);
+      showToast('Copia cifrada descargada (sin la frase no se puede abrir)');
     }
 
     async function importBackupJSON(event) {
       const file = event.target.files[0];
+      event.target.value = '';
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.documents)) {
-            state.deletedIds = [];
-            state.documents = mergeDocumentsById(state.documents, parsed.documents, []);
-            if (Array.isArray(parsed.members)) {
-              state.members = Array.from(new Set([...state.members, ...parsed.members]));
-            }
-            persistLocalState();
-            const room = encodeURIComponent(state.familyRoom.trim() || 'familia-martin');
-            await pushMergedToMongo(room, state.documents, state.members);
-            renderTabs(); renderDocuments(); closeSettingsModal();
-            showToast('Copia de seguridad fusionada y restaurada');
+      try {
+        const parsed = JSON.parse(await file.text());
+        let incoming = null;
+        if (parsed && parsed.type === 'family-wallet-encrypted-backup' && parsed.blob) {
+          if (parsed.blob.salt === state.salt) {
+            incoming = await decryptBlob(parsed.blob, cryptoKey);
+          } else {
+            const pass = prompt('Frase con la que se creó esta copia cifrada:');
+            if (!pass) return;
+            const derived = await deriveKeys(pass, parsed.blob.salt, parsed.blob.iterations || PBKDF2_ITERATIONS);
+            incoming = await decryptBlob(parsed.blob, derived.key);
           }
-        } catch (err) { showToast('Archivo no válido'); }
-      };
-      reader.readAsText(file);
+        } else if (parsed && Array.isArray(parsed.documents)) {
+          if (!confirm('Esta es una copia antigua SIN cifrar. Se importará a la bóveda cifrada; después borra ese archivo. ¿Continuar?')) return;
+          incoming = parsed;
+        } else {
+          showToast('Archivo no válido');
+          return;
+        }
+        applyPayload(mergePayloads(currentPayload(), incoming));
+        renderTabs(); renderDocuments(); closeSettingsModal();
+        const saved = await saveVault();
+        showToast(saved ? 'Copia importada a la bóveda cifrada' : 'Copia importada en este móvil (pendiente de servidor)');
+      } catch (err) {
+        showToast('No se pudo importar (¿frase de la copia incorrecta?)');
+      }
     }
 
     function dataUrlToFile(dataUrl, filename) {
@@ -1371,11 +1900,9 @@
       setTimeout(() => t.classList.add('opacity-0'), 2200);
     }
     function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-    function escapeAttr(str) { return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+    function escapeAttr(str) { return escapeHtml(str); }
 
-    renderTabs();
-    renderDocuments();
-    syncFromMongo(false);
+    initAuth();
   </script>
 </body>
 </html>
