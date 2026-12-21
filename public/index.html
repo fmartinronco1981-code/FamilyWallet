@@ -410,7 +410,7 @@
     </form>
 
     <p id="loginError" class="text-xs text-rose-400 mt-4 text-center max-w-xs"></p>
-    <p class="text-[10px] text-slate-500 mt-6">Family Wallet v2.1 segura · sesión larga</p>
+    <p class="text-[10px] text-slate-500 mt-6">Family Wallet v2.2 segura · recuperación Mongo</p>
   </div>
 
   <!-- CABECERA FIJA ARRIBA HASTA CATEGORÍAS -->
@@ -509,7 +509,7 @@
     </div>
   </main>
 
-  <p class="text-center text-[10px] text-slate-500 pb-4">Family Wallet v2.1 segura · sesión larga</p>
+  <p class="text-center text-[10px] text-slate-500 pb-4">Family Wallet v2.2 segura · recuperación Mongo</p>
 
   <!-- BOTÓN FLOTANTE AÑADIR -->
   <button onclick="openEditorModal()" class="fixed bottom-6 right-5 z-30 w-14 h-14 rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-xl shadow-indigo-500/30 flex items-center justify-center text-2xl active:scale-95 transition">
@@ -741,6 +741,14 @@
           </div>
         </div>
 
+        <div id="legacyMongoBox" class="bg-amber-500/15 border border-amber-500/40 rounded-2xl p-3.5 space-y-2">
+          <p class="text-xs font-bold text-amber-200">Recuperar documentos antiguos de Mongo</p>
+          <p class="text-[11px] text-slate-300">Busca la colección anterior en claro, te dice cuántos documentos encuentra y, si aceptas, los mete cifrados en esta bóveda. No borra lo antiguo hasta que tú lo confirmes después de verlos dentro.</p>
+          <p id="legacyMongoStatus" class="text-[11px] text-slate-300"></p>
+          <button type="button" id="legacyMongoBtn" onclick="recoverLegacyMongo(false)" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Buscar e importar antiguos</button>
+          <button type="button" id="legacyMongoDeleteBtn" onclick="deleteLegacyMongo()" class="hidden w-full py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold">Ya están dentro: borrar antiguos en claro de Mongo</button>
+        </div>
+
         <div id="legacyBox" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-2xl p-3.5 space-y-2">
           <p class="text-xs font-bold text-amber-200">Datos antiguos en este móvil</p>
           <p class="text-[11px] text-slate-300">Hay documentos de la versión anterior sin cifrar en este dispositivo. Impórtalos a la bóveda y se borrarán de aquí.</p>
@@ -769,7 +777,7 @@
         <button type="button" onclick="saveSettings()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">
           Guardar miembros
         </button>
-        <p class="text-[10px] text-slate-500 text-center">Family Wallet v2.1 segura · sesión larga</p>
+        <p class="text-[10px] text-slate-500 text-center">Family Wallet v2.2 segura · recuperación Mongo</p>
       </div>
     </div>
   </div>
@@ -786,7 +794,7 @@
       { id: 'Salud', label: 'Salud', icon: 'fa-heart-pulse', gradient: 'from-emerald-600 to-teal-700' },
       { id: 'Otros', label: 'Otros', icon: 'fa-folder-closed', gradient: 'from-amber-600 to-orange-700' }
     ];
-    // ===== Seguridad v2.1: sesión larga por aparato =====
+    // ===== Seguridad v2.2: sesión larga + recuperación Mongo antigua =====
     // La frase familiar nunca se guarda ni se envía. En el móvil se derivan dos
     // claves distintas: una solo para entrar en el servidor y otra AES-GCM para
     // cifrar. El servidor y MongoDB solo ven texto cifrado.
@@ -1109,6 +1117,91 @@
       return false;
     }
 
+
+    let legacyMongoSources = [];
+    async function recoverLegacyMongo(auto = false) {
+      const status = document.getElementById('legacyMongoStatus');
+      const btn = document.getElementById('legacyMongoBtn');
+      const setStatus = text => { if (status) status.textContent = text; };
+      if (state.offline) { if (!auto) showToast('Sin conexión: no se puede buscar en Mongo'); return false; }
+      if (btn) btn.disabled = true;
+      try {
+        setStatus('Buscando documentos antiguos en Mongo...');
+        const preview = await api('legacy-preview', { method: 'POST', body: '{}' });
+        if (!preview.documents) {
+          setStatus('No se han encontrado documentos antiguos en las colecciones accesibles. No se ha borrado nada.');
+          if (!auto) showToast('No se encontraron documentos antiguos en Mongo');
+          return false;
+        }
+        const sourceText = (preview.sources || [])
+          .map(s => `${s.database}.${s.collection}: ${s.documents}`)
+          .join('\n');
+        const accepted = confirm(
+          `He encontrado ${preview.documents} documento(s) antiguos en Mongo:\n${sourceText}\n\n` +
+          '¿Los importo ahora a la bóveda cifrada? Lo antiguo NO se borra todavía.'
+        );
+        if (!accepted) {
+          setStatus(`Encontrados ${preview.documents} documento(s). Importación cancelada; no se ha borrado nada.`);
+          return false;
+        }
+        let offset = 0;
+        let imported = 0;
+        legacyMongoSources = [];
+        while (true) {
+          const batch = await api('legacy-import', {
+            method: 'POST',
+            body: JSON.stringify({ offset })
+          });
+          legacyMongoSources = batch.sources || legacyMongoSources;
+          applyPayload(mergePayloads(currentPayload(), {
+            members: batch.members || [],
+            documents: batch.documents || [],
+            deletedIds: batch.deletedIds || []
+          }));
+          imported += (batch.documents || []).length;
+          renderTabs(); renderDocuments();
+          setStatus(`Importando cifrado... ${Math.min(batch.nextOffset, batch.total)} de ${batch.total}`);
+          const saved = await saveVault();
+          if (!saved) {
+            setStatus('Importados en este aparato, pero el servidor no confirmó el guardado. NO borres lo antiguo todavía.');
+            showToast('No se confirmó el guardado: no borres lo antiguo');
+            return false;
+          }
+          if (batch.done) break;
+          offset = batch.nextOffset;
+        }
+        setStatus(`Recuperados ${imported} documento(s). Comprueba que se ven todos, haz una copia cifrada y solo entonces borra lo antiguo en claro.`);
+        const deleteBtn = document.getElementById('legacyMongoDeleteBtn');
+        if (deleteBtn) deleteBtn.classList.remove('hidden');
+        showToast(`Recuperados ${imported} documento(s) antiguos`);
+        return true;
+      } catch (err) {
+        setStatus('No se pudo completar la recuperación. No se ha borrado nada de Mongo.');
+        if (!auto) showToast(err.message || 'No se pudo recuperar de Mongo');
+        return false;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+    async function deleteLegacyMongo() {
+      if (!legacyMongoSources.length) { showToast('Primero importa y comprueba los documentos'); return; }
+      if (!confirm('¿Seguro? Se borrarán de Mongo solo los registros antiguos en claro que se acaban de importar. La bóveda cifrada no se toca.')) return;
+      if (!confirm('Última confirmación: ¿ya has visto todos los documentos dentro y hecho la copia cifrada?')) return;
+      try {
+        const result = await api('legacy-delete', {
+          method: 'POST',
+          body: JSON.stringify({ confirm: 'BORRAR_ANTIGUOS', sources: legacyMongoSources })
+        });
+        legacyMongoSources = [];
+        document.getElementById('legacyMongoDeleteBtn').classList.add('hidden');
+        document.getElementById('legacyMongoStatus').textContent =
+          `Antiguos en claro borrados de Mongo (${result.deleted} registro(s)). La bóveda cifrada sigue intacta.`;
+        showToast('Documentos antiguos en claro borrados de Mongo');
+      } catch (err) {
+        showToast(err.message || 'No se pudieron borrar los antiguos');
+      }
+    }
+
     // Sin autobloqueo por minutos: la sesión del aparato es larga a propósito.
     // El candado de arriba bloquea la pantalla; "Olvidar este aparato" es lo
     // que vuelve a exigir la frase.
@@ -1165,6 +1258,10 @@
       if (rememberFailed) showToast('Este navegador no dejó recordar el aparato: pedirá la frase al abrir');
       if (legacyData() && confirm('Hay documentos de la versión anterior sin cifrar en este móvil. ¿Los importo ahora a la bóveda cifrada y borro los antiguos?')) {
         await importLegacyData(false);
+      }
+      if (!state.offline && state.documents.length === 0 && !localStorage.getItem('fw_legacy_mongo_prompted_v22')) {
+        localStorage.setItem('fw_legacy_mongo_prompted_v22', new Date().toISOString());
+        await recoverLegacyMongo(true);
       }
     }
 
