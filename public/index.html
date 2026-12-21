@@ -52,8 +52,6 @@
     }
 
     .wallet-card.is-front { z-index:30; transform:translateY(-8px) scale(1.015); margin-bottom:3.1rem; box-shadow:0 -12px 28px rgba(2,6,23,.6),0 18px 34px rgba(2,6,23,.5); outline:2px solid rgba(255,255,255,.75); }
-    .wallet-card .front-hint { display:none; }
-    .wallet-card.is-front .front-hint { display:block; }
     /* Sin CDN: CSS propio (antes Tailwind/Font Awesome de terceros) */
     *,*::before,*::after{margin:0;padding:0}
     button,input,select,textarea{font:inherit;color:inherit;background:transparent;border:0}
@@ -444,7 +442,7 @@
     </form>
 
     <p id="loginError" class="text-xs text-rose-400 mt-4 text-center max-w-xs"></p>
-    <p class="text-[10px] text-slate-500 mt-6">Family Wallet v2.3 segura · sincronización por partes</p>
+    <p class="text-[10px] text-slate-500 mt-6">Family Wallet v2.3.1 segura · sincronización por partes</p>
   </div>
 
   <!-- CABECERA FIJA: marca, acciones etiquetadas, miembros y categorías en dos filas -->
@@ -510,7 +508,7 @@
     </div>
   </main>
 
-  <p class="text-center text-[10px] text-slate-500 pb-4">Family Wallet v2.3 segura · sincronización por partes</p>
+  <p class="text-center text-[10px] text-slate-500 pb-4">Family Wallet v2.3.1 segura · sincronización por partes</p>
 
   <!-- BOTÓN FLOTANTE AÑADIR -->
   <button onclick="openEditorModal()" class="fixed bottom-6 right-5 z-30 w-14 h-14 rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-xl shadow-indigo-500/30 flex items-center justify-center text-2xl active:scale-95 transition">
@@ -778,7 +776,7 @@
         <button type="button" onclick="saveSettings()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">
           Guardar miembros
         </button>
-        <p class="text-[10px] text-slate-500 text-center">Family Wallet v2.3 segura · sincronización por partes</p>
+        <p class="text-[10px] text-slate-500 text-center">Family Wallet v2.3.1 segura · sincronización por partes</p>
       </div>
     </div>
   </div>
@@ -795,7 +793,7 @@
       { id: 'Salud', label: 'Salud', icon: 'fa-heart-pulse', gradient: 'from-emerald-600 to-teal-700' },
       { id: 'Otros', label: 'Otros', icon: 'fa-folder-closed', gradient: 'from-amber-600 to-orange-700' }
     ];
-    // ===== Seguridad v2.3: sesión larga + recuperación Mongo + botones con relieve =====
+    // ===== Seguridad v2.3.1: sesión larga + recuperación Mongo + botones con relieve =====
     // La frase familiar nunca se guarda ni se envía. En el móvil se derivan dos
     // claves distintas: una solo para entrar en el servidor y otra AES-GCM para
     // cifrar. El servidor y MongoDB solo ven texto cifrado.
@@ -1621,7 +1619,7 @@
                 <p class="text-[10px] text-white/70 uppercase">Identificador</p>
                 <p class="font-mono font-bold text-sm text-white truncate ">${doc.number ? escapeHtml(doc.number) : 'Sin número'}</p>
               </div>
-              ${isFront && !state.multiShareMode ? '<span class="front-hint text-[10px] font-bold text-white/85 whitespace-nowrap">Toca otra vez para abrir</span>' : ''}
+              
               ${doc.number ? `
                 <button type="button" onclick="event.stopPropagation(); copyText(decodeURIComponent('${encodeURIComponent(doc.number).replace(/'/g, '%27')}'))" class="px-2.5 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 text-white text-xs font-semibold flex items-center gap-1 shrink-0">
                   <i class="fa-regular fa-copy"></i> Copiar
