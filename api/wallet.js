@@ -15,7 +15,7 @@ const crypto = require('crypto');
 const { MongoClient } = require('mongodb');
 
 const SESSION_COOKIE = 'fw_session';
-const SESSION_MAX_AGE = 7 * 24 * 60 * 60; // 7 días; el descifrado exige la frase en cada apertura
+const SESSION_MAX_AGE = 90 * 24 * 60 * 60; // 90 días por aparato recordado; se renueva al usar la bóveda
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const LOGIN_MAX_FAILS = 5;
 const LOGIN_LOCK_MS = 15 * 60 * 1000;
@@ -89,6 +89,9 @@ function signSession(sessionVersion) {
   const payload = Buffer.from(JSON.stringify({ sv: sessionVersion, exp: Date.now() + SESSION_MAX_AGE * 1000 })).toString('base64url');
   const sig = crypto.createHmac('sha256', sessionSecret()).update(payload).digest('base64url');
   return `${payload}.${sig}`;
+}
+function renewedSessionCookie(config) {
+  return sessionCookie(signSession(config.sessionVersion), SESSION_MAX_AGE);
 }
 function sessionCookie(value, maxAge) {
   return `${SESSION_COOKIE}=${value}; Path=/api/wallet; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
@@ -208,7 +211,7 @@ async function handler(req, res) {
     if (action === 'vault' && req.method === 'GET') {
       const config = await requireAuth(req, res, db);
       if (!config) return;
-      return send(res, 200, { blob: config.blob || null, version: config.version });
+      return send(res, 200, { blob: config.blob || null, version: config.version }, { 'Set-Cookie': renewedSessionCookie(config) });
     }
 
     if (action === 'vault' && req.method === 'PUT') {
@@ -227,7 +230,7 @@ async function handler(req, res) {
       if (!doc || doc.version !== body.baseVersion + 1) {
         return send(res, 409, { error: 'Otro dispositivo guardó antes' });
       }
-      return send(res, 200, { version: doc.version });
+      return send(res, 200, { version: doc.version }, { 'Set-Cookie': renewedSessionCookie(config) });
     }
 
     if (action === 'change-passphrase' && req.method === 'POST') {
