@@ -379,10 +379,21 @@
       <i class="fa-solid fa-wallet text-2xl text-white"></i>
     </div>
     <h1 class="text-xl font-bold tracking-tight text-white">Family Wallet</h1>
-    <p id="loginIntro" class="text-sm text-slate-400 mt-1 text-center max-w-xs">Introduce la frase familiar. Los documentos se descifran solo en este móvil.</p>
+    <p id="loginIntro" class="text-sm text-slate-400 mt-1 text-center max-w-xs">Comprobando si este aparato está recordado…</p>
 
-    <form id="loginForm" class="w-full max-w-xs mt-6 space-y-3" onsubmit="unlockVault(event)">
+    <div id="rememberedPanel" class="hidden w-full max-w-xs mt-6 space-y-3">
+      <p class="text-xs text-emerald-200 bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-3 text-center">Este aparato está recordado. No hace falta meter la frase.</p>
+      <button id="rememberedBtn" type="button" onclick="restoreRememberedSession(true)" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">Entrar sin frase</button>
+      <button type="button" onclick="showPassphraseForm()" class="w-full py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">Entrar con la frase</button>
+      <button type="button" onclick="forgetThisDevice()" class="w-full py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold">Olvidar este aparato</button>
+    </div>
+
+    <form id="loginForm" class="hidden w-full max-w-xs mt-6 space-y-3" onsubmit="unlockVault(event)">
       <input id="loginPassphrase" type="password" autocomplete="current-password" placeholder="Frase familiar (no un PIN)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      <label class="flex items-start gap-2 text-xs text-slate-300 bg-slate-800/70 border border-slate-700 rounded-xl p-3 cursor-pointer">
+        <input id="loginRemember" type="checkbox" checked class="mt-0.5" />
+        <span><strong class="text-white">Recordar este aparato</strong><br>No pedir la frase al abrir. Solo en tu móvil o tablet personal: quien lo tenga desbloqueado podrá abrir la bóveda.</span>
+      </label>
       <button id="loginBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">Entrar</button>
     </form>
 
@@ -391,11 +402,15 @@
       <input id="setupToken" type="password" autocomplete="off" placeholder="Código de instalación (Vercel)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-indigo-500" />
       <input id="setupPassphrase" type="password" autocomplete="new-password" placeholder="Frase familiar nueva" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-indigo-500" />
       <input id="setupPassphrase2" type="password" autocomplete="new-password" placeholder="Repite la frase" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      <label class="flex items-start gap-2 text-xs text-slate-300 bg-slate-800/70 border border-slate-700 rounded-xl p-3 cursor-pointer">
+        <input id="setupRemember" type="checkbox" checked class="mt-0.5" />
+        <span><strong class="text-white">Recordar este aparato</strong><br>Después de crearla, no pedir la frase al abrir en este móvil o tablet.</span>
+      </label>
       <button id="setupBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">Crear bóveda cifrada</button>
     </form>
 
     <p id="loginError" class="text-xs text-rose-400 mt-4 text-center max-w-xs"></p>
-    <p class="text-[10px] text-slate-500 mt-6">Family Wallet v2.0 segura</p>
+    <p class="text-[10px] text-slate-500 mt-6">Family Wallet v2.1 segura · sesión larga</p>
   </div>
 
   <!-- CABECERA FIJA ARRIBA HASTA CATEGORÍAS -->
@@ -494,7 +509,7 @@
     </div>
   </main>
 
-  <p class="text-center text-[10px] text-slate-500 pb-4">Family Wallet v2.0 segura</p>
+  <p class="text-center text-[10px] text-slate-500 pb-4">Family Wallet v2.1 segura · sesión larga</p>
 
   <!-- BOTÓN FLOTANTE AÑADIR -->
   <button onclick="openEditorModal()" class="fixed bottom-6 right-5 z-30 w-14 h-14 rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-xl shadow-indigo-500/30 flex items-center justify-center text-2xl active:scale-95 transition">
@@ -713,7 +728,8 @@
             <i class="fa-solid fa-lock"></i> Bóveda cifrada
           </label>
           <p id="securityStatus" class="text-[11px] text-slate-400">Servidor con login. En la base de datos solo hay texto cifrado; la frase no se guarda.</p>
-          <button type="button" onclick="lockApp()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Bloquear ahora</button>
+          <button type="button" onclick="lockApp()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Bloquear pantalla</button>
+          <button type="button" onclick="forgetThisDevice()" class="w-full py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold">Olvidar este aparato (pedirá la frase)</button>
         </div>
 
         <div class="bg-slate-800/60 rounded-2xl p-3.5 space-y-2">
@@ -753,7 +769,7 @@
         <button type="button" onclick="saveSettings()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">
           Guardar miembros
         </button>
-        <p class="text-[10px] text-slate-500 text-center">Family Wallet v2.0 segura</p>
+        <p class="text-[10px] text-slate-500 text-center">Family Wallet v2.1 segura · sesión larga</p>
       </div>
     </div>
   </div>
@@ -770,15 +786,22 @@
       { id: 'Salud', label: 'Salud', icon: 'fa-heart-pulse', gradient: 'from-emerald-600 to-teal-700' },
       { id: 'Otros', label: 'Otros', icon: 'fa-folder-closed', gradient: 'from-amber-600 to-orange-700' }
     ];
-    // ===== Seguridad v2.0 =====
+    // ===== Seguridad v2.1: sesión larga por aparato =====
     // La frase familiar nunca se guarda ni se envía. En el móvil se derivan dos
     // claves distintas: una solo para entrar en el servidor y otra AES-GCM para
     // cifrar. El servidor y MongoDB solo ven texto cifrado.
-    const APP_VERSION = '2.0 segura';
+    // Si Fran marca "Recordar este aparato", solo se guarda en IndexedDB la
+    // clave AES-GCM como CryptoKey NO extraíble (no la frase ni la clave de
+    // login). Así reabre sin frase en ese aparato; un aparato nuevo sí la pide.
+    // Quien tenga ese aparato desbloqueado puede abrir la bóveda: es el precio
+    // de no meter la frase cada vez. "Olvidar este aparato" borra esa clave.
+    const APP_VERSION = '2.1 segura · sesión larga';
     const PBKDF2_ITERATIONS = 600000;
-    const AUTO_LOCK_MS = 5 * 60 * 1000;
     const CACHE_KEY = 'fw_vault_cache_v2';
     const PARAMS_KEY = 'fw_auth_params_v2';
+    const DEVICE_DB = 'fw_secure_v21';
+    const DEVICE_STORE = 'deviceKey';
+    const DEVICE_RECORD = 'main';
 
     let state = {
       members: [...DEFAULT_MEMBERS],
@@ -798,11 +821,12 @@
       salt: '',
       iterations: PBKDF2_ITERATIONS,
       pendingSave: false,
-      offline: false
+      offline: false,
+      remembered: false
     };
     let cryptoKey = null;
     let authKeyB64 = null;
-    let autoLockTimer = null;
+    let rememberFailed = false;
 
     function bytesToB64(bytes) {
       let bin = '';
@@ -942,6 +966,62 @@
       try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return null; }
     }
 
+    // --- Clave de aparato recordado (IndexedDB, CryptoKey no extraíble) ---
+    function deviceDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { reject(new Error('IndexedDB no disponible')); return; }
+        const req = indexedDB.open(DEVICE_DB, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(DEVICE_STORE)) req.result.createObjectStore(DEVICE_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('No se pudo abrir IndexedDB'));
+      });
+    }
+    async function deviceStore(mode, run) {
+      const db = await deviceDb();
+      try {
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(DEVICE_STORE, mode);
+          const req = run(tx.objectStore(DEVICE_STORE));
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('Error guardando el aparato'));
+          tx.onerror = () => reject(tx.error || new Error('Error guardando el aparato'));
+        });
+      } finally { db.close(); }
+    }
+    async function rememberThisDevice() {
+      // cryptoKey se importó con extractable=false: IndexedDB la guarda sin
+      // que el código pueda leer sus bytes ni exportarla.
+      if (!cryptoKey || cryptoKey.extractable) throw new Error('Clave no válida para recordar');
+      await deviceStore('readwrite', store => store.put({
+        key: cryptoKey, salt: state.salt, iterations: state.iterations,
+        createdAt: Date.now(), lastUsedAt: Date.now()
+      }, DEVICE_RECORD));
+      state.remembered = true;
+    }
+    async function readRememberedDevice() {
+      try {
+        const rec = await deviceStore('readonly', store => store.get(DEVICE_RECORD));
+        if (!rec || !rec.key || rec.key.extractable || !rec.salt || !rec.iterations) return null;
+        return rec;
+      } catch (e) { return null; }
+    }
+    async function deleteRememberedDevice() {
+      state.remembered = false;
+      try { await deviceStore('readwrite', store => store.delete(DEVICE_RECORD)); } catch (e) {}
+    }
+    async function applyRememberChoice(checkboxId) {
+      rememberFailed = false;
+      const box = document.getElementById(checkboxId);
+      if (box && box.checked) {
+        try { await rememberThisDevice(); }
+        catch (e) { state.remembered = false; rememberFailed = true; }
+      } else {
+        await deleteRememberedDevice();
+      }
+    }
+
     async function saveVault() {
       if (!state.unlocked || !cryptoKey) return false;
       const blob = await encryptPayload(currentPayload(), cryptoKey, state.salt, state.iterations);
@@ -1029,12 +1109,51 @@
       return false;
     }
 
-    function startAutoLock() {
-      clearTimeout(autoLockTimer);
-      if (!state.unlocked) return;
-      autoLockTimer = setTimeout(() => lockApp(), AUTO_LOCK_MS);
+    // Sin autobloqueo por minutos: la sesión del aparato es larga a propósito.
+    // El candado de arriba bloquea la pantalla; "Olvidar este aparato" es lo
+    // que vuelve a exigir la frase.
+    function showPassphraseForm(message) {
+      document.getElementById('rememberedPanel').classList.add('hidden');
+      document.getElementById('setupForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('loginIntro').textContent = 'Introduce la frase familiar. Los documentos se descifran solo en este aparato.';
+      if (message) document.getElementById('loginError').textContent = message;
     }
-    ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (state.unlocked) startAutoLock(); }, { passive: true }));
+    function showRememberedPanel() {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('setupForm').classList.add('hidden');
+      document.getElementById('rememberedPanel').classList.remove('hidden');
+      document.getElementById('loginIntro').textContent = 'Family Wallet';
+      document.getElementById('loginError').textContent = '';
+    }
+
+    // Carga la bóveda ya con cryptoKey puesta (venga de la frase o del aparato
+    // recordado). En línea manda el servidor; sin conexión, la copia cifrada.
+    async function loadVaultData() {
+      state.unlocked = true; // permite guardar/fusionar durante la carga
+      if (!state.offline) {
+        const data = await api('vault');
+        state.vaultVersion = data.version || 0;
+        const cache = readCache();
+        if (data.blob) {
+          let payload = await decryptBlob(data.blob, cryptoKey);
+          if (cache && cache.pending && cache.blob && cache.blob.salt === state.salt) {
+            try { payload = mergePayloads(await decryptBlob(cache.blob, cryptoKey), payload); state.pendingSave = true; } catch (e) {}
+          }
+          applyPayload(payload);
+          if (state.pendingSave) await saveVault(); else saveCache(data.blob, false);
+        } else {
+          applyPayload({ members: [...DEFAULT_MEMBERS], documents: [], deletedIds: [] });
+          await saveVault();
+        }
+      } else {
+        const cache = readCache();
+        if (!cache || !cache.blob) throw new Error('Sin conexión y sin copia cifrada en este aparato todavía.');
+        applyPayload(await decryptBlob(cache.blob, cryptoKey));
+        state.vaultVersion = cache.version || 0;
+        state.pendingSave = !!cache.pending;
+      }
+    }
 
     async function afterUnlock() {
       state.unlocked = true;
@@ -1043,7 +1162,7 @@
       document.getElementById('loginError').textContent = '';
       renderTabs(); renderDocuments();
       setSyncBadge(state.offline ? 'local' : 'sync');
-      startAutoLock();
+      if (rememberFailed) showToast('Este navegador no dejó recordar el aparato: pedirá la frase al abrir');
       if (legacyData() && confirm('Hay documentos de la versión anterior sin cifrar en este móvil. ¿Los importo ahora a la bóveda cifrada y borro los antiguos?')) {
         await importLegacyData(false);
       }
@@ -1076,30 +1195,13 @@
 
         if (!state.offline) {
           await api('login', { method: 'POST', body: JSON.stringify({ authKey: authKeyB64 }) });
-          const data = await api('vault');
-          state.vaultVersion = data.version || 0;
-          const cache = readCache();
-          if (data.blob) {
-            let payload = await decryptBlob(data.blob, cryptoKey);
-            if (cache && cache.pending && cache.blob && cache.blob.salt === state.salt) {
-              try { payload = mergePayloads(await decryptBlob(cache.blob, cryptoKey), payload); state.pendingSave = true; } catch (e) {}
-            }
-            applyPayload(payload);
-            if (state.pendingSave) await saveVault(); else saveCache(data.blob, false);
-          } else {
-            applyPayload({ members: [...DEFAULT_MEMBERS], documents: [], deletedIds: [] });
-            await saveVault();
-          }
-        } else {
-          const cache = readCache();
-          if (!cache || !cache.blob) throw new Error('Sin conexión y sin copia cifrada en este móvil todavía.');
-          applyPayload(await decryptBlob(cache.blob, cryptoKey));
-          state.vaultVersion = cache.version || 0;
-          state.pendingSave = !!cache.pending;
         }
+        await loadVaultData();
+        await applyRememberChoice('loginRemember');
         await afterUnlock();
       } catch (err) {
-        cryptoKey = null; authKeyB64 = null;
+        state.unlocked = false; cryptoKey = null; authKeyB64 = null;
+        showPassphraseForm();
         errorEl.textContent = err.status === 401
           ? 'Frase incorrecta o demasiados intentos. Espera y prueba de nuevo.'
           : (err.message || 'No se pudo entrar');
@@ -1109,6 +1211,7 @@
     }
 
     function showSetup() {
+      document.getElementById('rememberedPanel').classList.add('hidden');
       document.getElementById('loginForm').classList.add('hidden');
       document.getElementById('setupForm').classList.remove('hidden');
       document.getElementById('loginIntro').textContent = 'Primera vez: crea la bóveda cifrada de la familia.';
@@ -1140,10 +1243,12 @@
         document.getElementById('setupToken').value = '';
         document.getElementById('setupPassphrase').value = '';
         document.getElementById('setupPassphrase2').value = '';
+        state.unlocked = true;
+        await applyRememberChoice('setupRemember');
         await afterUnlock();
         showToast('Bóveda creada. Quita el código de instalación de Vercel (guía, paso final).');
       } catch (err) {
-        cryptoKey = null; authKeyB64 = null;
+        state.unlocked = false; cryptoKey = null; authKeyB64 = null;
         errorEl.textContent = err.message || 'No se pudo crear la bóveda';
       } finally {
         btn.disabled = false; btn.textContent = 'Crear bóveda cifrada';
@@ -1151,31 +1256,109 @@
     }
 
     async function lockApp() {
+      // Bloqueo de pantalla: si el aparato está recordado se reentra con un
+      // toque, sin frase y sin cerrar la sesión del servidor. Si no está
+      // recordado, se cierra sesión como antes.
       const wasUnlocked = state.unlocked;
+      const remembered = state.remembered || !!(await readRememberedDevice());
+      state.remembered = remembered;
       state.unlocked = false;
       cryptoKey = null; authKeyB64 = null;
       state.documents = []; state.deletedIds = []; state.members = [...DEFAULT_MEMBERS];
       state.selectedPackIds.clear(); state.currentViewingId = null;
       state.tempFront = null; state.tempBack = null;
-      clearTimeout(autoLockTimer);
       ['editorModal', 'viewerModal', 'settingsModal'].forEach(id => document.getElementById(id).classList.add('hidden'));
-      document.getElementById('loginForm').classList.remove('hidden');
-      document.getElementById('setupForm').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
       document.getElementById('loginPassphrase').value = '';
+      if (remembered) showRememberedPanel(); else showPassphraseForm();
       renderTabs(); renderDocuments();
-      if (wasUnlocked) { try { await api('logout', { method: 'POST', body: '{}' }); } catch (e) {} }
+      if (wasUnlocked && !remembered) { try { await api('logout', { method: 'POST', body: '{}' }); } catch (e) {} }
+    }
+
+    async function forgetThisDevice() {
+      if (!confirm('Este aparato dejará de estar recordado y pedirá la frase familiar al abrir. ¿Continuar?')) return;
+      await deleteRememberedDevice();
+      try { await api('logout', { method: 'POST', body: '{}' }); } catch (e) {}
+      state.unlocked = false; cryptoKey = null; authKeyB64 = null;
+      state.documents = []; state.deletedIds = []; state.members = [...DEFAULT_MEMBERS];
+      state.selectedPackIds.clear(); state.currentViewingId = null;
+      state.tempFront = null; state.tempBack = null;
+      ['editorModal', 'viewerModal', 'settingsModal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('loginScreen').classList.remove('hidden');
+      showPassphraseForm('Aparato olvidado. Mete la frase una vez para volver a entrar.');
+      renderTabs(); renderDocuments();
+    }
+
+    // Reentrada sin frase: clave no extraíble del aparato + cookie larga del
+    // servidor. Si la frase cambió en otro aparato, el salt ya no coincide:
+    // se borra el recuerdo y se pide la frase nueva. Si la cookie caducó
+    // (90 días sin abrir), se pide la frase una vez para renovarla.
+    async function restoreRememberedSession(manual = false) {
+      const rec = await readRememberedDevice();
+      if (!rec) { showPassphraseForm(); return false; }
+      const btn = document.getElementById('rememberedBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Entrando…'; }
+      try {
+        let params = null;
+        try {
+          params = await api('auth-params');
+          if (params.setupRequired) { await deleteRememberedDevice(); showSetup(); return false; }
+          localStorage.setItem(PARAMS_KEY, JSON.stringify({ salt: params.salt, iterations: params.iterations }));
+          state.offline = false;
+        } catch (err) {
+          params = JSON.parse(localStorage.getItem(PARAMS_KEY) || 'null');
+          if (!params) throw err;
+          state.offline = true;
+        }
+        if (rec.salt !== params.salt || rec.iterations !== params.iterations) {
+          await deleteRememberedDevice();
+          showPassphraseForm('La frase familiar cambió en otro aparato. Mete la frase nueva una vez.');
+          return false;
+        }
+        state.salt = params.salt;
+        state.iterations = params.iterations;
+        cryptoKey = rec.key;
+        authKeyB64 = null;
+        state.remembered = true;
+        await loadVaultData();
+        await afterUnlock();
+        return true;
+      } catch (err) {
+        state.unlocked = false; cryptoKey = null; authKeyB64 = null;
+        if (err.status === 401) {
+          showPassphraseForm('La sesión de este aparato caducó. Mete la frase una vez y quedará recordado otra vez.');
+        } else if (!state.offline) {
+          // La clave guardada ya no abre la bóveda: no insistir con ella.
+          await deleteRememberedDevice();
+          showPassphraseForm('Este aparato ya no puede abrir la bóveda. Mete la frase familiar.');
+        } else {
+          showRememberedPanel();
+          document.getElementById('loginError').textContent = 'Sin conexión y sin copia cifrada en este aparato todavía.';
+        }
+        return false;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Entrar sin frase'; }
+      }
     }
 
     async function initAuth() {
       wipeLegacySecrets();
       renderTabs(); renderDocuments();
+      const rec = await readRememberedDevice();
+      if (rec) {
+        state.remembered = true;
+        await restoreRememberedSession(false);
+        return;
+      }
       try {
         const params = await api('auth-params');
         if (params.setupRequired) showSetup();
-        else localStorage.setItem(PARAMS_KEY, JSON.stringify({ salt: params.salt, iterations: params.iterations }));
+        else {
+          localStorage.setItem(PARAMS_KEY, JSON.stringify({ salt: params.salt, iterations: params.iterations }));
+          showPassphraseForm();
+        }
       } catch (err) {
-        document.getElementById('loginError').textContent = 'Sin conexión con el servidor seguro. Si ya entraste antes en este móvil, puedes abrir tu copia cifrada con la frase.';
+        showPassphraseForm('Sin conexión con el servidor seguro. Si ya entraste antes en este aparato, puedes abrir tu copia cifrada con la frase.');
       }
     }
 
@@ -1775,8 +1958,10 @@
 
     function openSettingsModal() {
       document.getElementById('securityStatus').textContent = state.offline
-        ? 'Sin conexión: estás viendo la copia cifrada de este móvil. Los cambios se subirán al sincronizar.'
-        : 'Sesión del servidor activa. En la base de datos solo hay texto cifrado; la frase no se guarda.';
+        ? 'Sin conexión: estás viendo la copia cifrada de este aparato. Los cambios se subirán al sincronizar.'
+        : (state.remembered
+          ? 'Este aparato está recordado: abre sin frase (sesión de 90 días, se renueva al usarla). La frase no se guarda; en la base de datos solo hay texto cifrado.'
+          : 'Este aparato no está recordado: pedirá la frase al abrir. En la base de datos solo hay texto cifrado; la frase no se guarda.');
       document.getElementById('legacyBox').classList.toggle('hidden', !legacyData());
       renderSettingsMembers();
       document.getElementById('settingsModal').classList.remove('hidden');
@@ -1818,7 +2003,16 @@
       if (next !== next2) { showToast('Las frases nuevas no coinciden'); return; }
       try {
         const check = await deriveKeys(current, state.salt, state.iterations);
-        if (check.authKeyB64 !== authKeyB64) { showToast('La frase actual no es correcta'); return; }
+        let currentOk = authKeyB64 ? check.authKeyB64 === authKeyB64 : false;
+        if (!currentOk && !authKeyB64 && cryptoKey) {
+          // Sesión recordada: comprobar la frase contra la clave del aparato.
+          try {
+            const probe = await encryptPayload({ probe: 1 }, cryptoKey, state.salt, state.iterations);
+            await decryptBlob(probe, check.key);
+            currentOk = true;
+          } catch (e) { currentOk = false; }
+        }
+        if (!currentOk) { showToast('La frase actual no es correcta'); return; }
         if (!confirm('Se volverá a cifrar todo con la frase nueva y los demás móviles tendrán que entrar con ella. ¿Continuar?')) return;
         const newSalt = bytesToB64(crypto.getRandomValues(new Uint8Array(16)));
         const derived = await deriveKeys(next, newSalt, PBKDF2_ITERATIONS);
@@ -1835,6 +2029,7 @@
         state.pendingSave = false;
         localStorage.setItem(PARAMS_KEY, JSON.stringify({ salt: state.salt, iterations: state.iterations }));
         saveCache(blob, false);
+        if (state.remembered) { try { await rememberThisDevice(); } catch (e) { await deleteRememberedDevice(); } }
         ['changeCurrentPass', 'changeNewPass', 'changeNewPass2'].forEach(id => document.getElementById(id).value = '');
         closeSettingsModal();
         showToast('Frase cambiada y bóveda vuelta a cifrar');
