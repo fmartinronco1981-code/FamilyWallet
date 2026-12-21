@@ -51,7 +51,9 @@
       padding-bottom: 1.5rem;
     }
 
-    .masked-text { filter: blur(6px); user-select: none; }
+    .wallet-card.is-front { z-index:30; transform:translateY(-8px) scale(1.015); margin-bottom:3.1rem; box-shadow:0 -12px 28px rgba(2,6,23,.6),0 18px 34px rgba(2,6,23,.5); outline:2px solid rgba(255,255,255,.75); }
+    .wallet-card .front-hint { display:none; }
+    .wallet-card.is-front .front-hint { display:block; }
     /* Sin CDN: CSS propio (antes Tailwind/Font Awesome de terceros) */
     *,*::before,*::after{margin:0;padding:0}
     button,input,select,textarea{font:inherit;color:inherit;background:transparent;border:0}
@@ -442,7 +444,7 @@
     </form>
 
     <p id="loginError" class="text-xs text-rose-400 mt-4 text-center max-w-xs"></p>
-    <p class="text-[10px] text-slate-500 mt-6">Family Wallet v2.2.1 segura · botones con relieve</p>
+    <p class="text-[10px] text-slate-500 mt-6">Family Wallet v2.3 segura · sincronización por partes</p>
   </div>
 
   <!-- CABECERA FIJA: marca, acciones etiquetadas, miembros y categorías en dos filas -->
@@ -458,7 +460,6 @@
 
       <div class="fw-actions">
         <button type="button" onclick="syncVault(true)" title="Sincronizar la bóveda cifrada con el servidor" class="fw-action-btn"><i class="fa-solid fa-arrows-rotate"></i><span>Sincronizar</span></button>
-        <button type="button" onclick="togglePrivacyMode()" id="privacyBtn" title="Ocultar o mostrar los números" class="fw-action-btn"><i class="fa-solid fa-eye"></i><span>Ocultar</span></button>
         <button type="button" onclick="toggleMultiShareMode()" id="packBtn" title="Seleccionar varios documentos para compartir" class="fw-action-btn"><i class="fa-solid fa-share-nodes"></i><span>Compartir</span></button>
         <button type="button" onclick="openSettingsModal()" title="Ajustes" class="fw-action-btn"><i class="fa-solid fa-gear"></i><span>Ajustes</span></button>
         <button type="button" onclick="lockApp()" title="Bloquear la aplicación" class="fw-action-btn"><i class="fa-solid fa-lock"></i><span>Bloquear</span></button>
@@ -491,13 +492,10 @@
 
   <!-- LISTADO DE TARJETAS WALLET -->
   <main id="walletMain" class="max-w-2xl mx-auto px-3 sm:px-4 pb-10 fw-main" style="touch-action: pan-y;">
-    <div id="expiryBanner" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <i class="fa-solid fa-triangle-exclamation text-amber-400 text-base"></i>
-        <p id="expiryBannerText" class="text-xs text-amber-200 font-medium"></p>
-      </div>
-      <button onclick="filterExpiringOnly()" id="expiryFilterBtn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 whitespace-nowrap">
-        Ver
+    <div id="expiryBanner" class="hidden" style="margin:0 0 10px">
+      <button type="button" onclick="filterExpiringOnly()" id="expiryFilterBtn" title="Ver documentos por revisar" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:linear-gradient(180deg,#3a2a12,#241a0b);border:1px solid rgba(245,158,11,.65);color:#fcd34d;font-size:11px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 #0b1220">
+        <span style="width:8px;height:8px;border-radius:50%;background:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,.22)"></span>
+        <span aria-hidden="true">⚠</span><span id="expiryBannerText"></span>
       </button>
     </div>
 
@@ -512,7 +510,7 @@
     </div>
   </main>
 
-  <p class="text-center text-[10px] text-slate-500 pb-4">Family Wallet v2.2.1 segura · botones con relieve</p>
+  <p class="text-center text-[10px] text-slate-500 pb-4">Family Wallet v2.3 segura · sincronización por partes</p>
 
   <!-- BOTÓN FLOTANTE AÑADIR -->
   <button onclick="openEditorModal()" class="fixed bottom-6 right-5 z-30 w-14 h-14 rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-xl shadow-indigo-500/30 flex items-center justify-center text-2xl active:scale-95 transition">
@@ -780,7 +778,7 @@
         <button type="button" onclick="saveSettings()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">
           Guardar miembros
         </button>
-        <p class="text-[10px] text-slate-500 text-center">Family Wallet v2.2.1 segura · botones con relieve</p>
+        <p class="text-[10px] text-slate-500 text-center">Family Wallet v2.3 segura · sincronización por partes</p>
       </div>
     </div>
   </div>
@@ -797,7 +795,7 @@
       { id: 'Salud', label: 'Salud', icon: 'fa-heart-pulse', gradient: 'from-emerald-600 to-teal-700' },
       { id: 'Otros', label: 'Otros', icon: 'fa-folder-closed', gradient: 'from-amber-600 to-orange-700' }
     ];
-    // ===== Seguridad v2.2.1: sesión larga + recuperación Mongo + botones con relieve =====
+    // ===== Seguridad v2.3: sesión larga + recuperación Mongo + botones con relieve =====
     // La frase familiar nunca se guarda ni se envía. En el móvil se derivan dos
     // claves distintas: una solo para entrar en el servidor y otra AES-GCM para
     // cifrar. El servidor y MongoDB solo ven texto cifrado.
@@ -806,7 +804,7 @@
     // login). Así reabre sin frase en ese aparato; un aparato nuevo sí la pide.
     // Quien tenga ese aparato desbloqueado puede abrir la bóveda: es el precio
     // de no meter la frase cada vez. "Olvidar este aparato" borra esa clave.
-    const APP_VERSION = '2.2.1 segura · botones con relieve';
+    const APP_VERSION = '2.3 segura · sincronización por partes';
     const PBKDF2_ITERATIONS = 600000;
     const CACHE_KEY = 'fw_vault_cache_v2';
     const PARAMS_KEY = 'fw_auth_params_v2';
@@ -820,7 +818,7 @@
       deletedIds: [],
       selectedMember: 'Todos',
       selectedCategory: 'Todas',
-      privacyMode: false,
+      frontCardId: null,
       multiShareMode: false,
       selectedPackIds: new Set(),
       expiringOnly: false,
@@ -948,7 +946,8 @@
     }
 
     async function api(action, options = {}) {
-      const res = await fetch(`/api/wallet?action=${encodeURIComponent(action)}`, {
+      const [actionName, actionQuery] = String(action).split('&');
+      const res = await fetch(`/api/wallet?action=${encodeURIComponent(actionName)}${actionQuery ? '&' + actionQuery : ''}`, {
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-Family-Wallet': '1' },
         ...options
@@ -967,7 +966,7 @@
       // Claro para Fran: guardado = ya está en el servidor cifrado;
       // sin subir = guardado solo en este aparato, falta subirlo;
       // solo móvil = sin conexión con el servidor. Tocar sincroniza.
-      const label = mode === 'sync' ? '✓ guardado' : (mode === 'pending' ? '⏳ sin subir · tocar' : '📴 solo móvil · tocar');
+      const label = mode === 'sync' ? '✓ Sincronizado' : (mode === 'pending' ? '⏳ Sin subir · tocar' : '📴 Sin conexión · tocar');
       badge.dataset.mode = mode;
       badge.textContent = label;
     }
@@ -1036,16 +1035,45 @@
       }
     }
 
+
+    async function fetchRemoteVault() {
+      const data = await api('vault');
+      if (!data.blob && data.chunked && Number.isInteger(data.chunks)) {
+        let ciphertext = '';
+        for (let i = 0; i < data.chunks; i++) {
+          const part = await api(`vault-chunk&index=${i}`);
+          ciphertext += part.chunk || '';
+        }
+        data.blob = { ...data.blobMeta, ciphertext };
+      }
+      return data;
+    }
+    async function uploadVaultBlob(blob) {
+      const ciphertext = blob.ciphertext || '';
+      const CHUNK = 700000;
+      if (ciphertext.length <= CHUNK) {
+        try {
+          return await api('vault', { method: 'PUT', body: JSON.stringify({ blob, baseVersion: state.vaultVersion }) });
+        } catch (err) {
+          if (err.status !== 413) throw err;
+        }
+      }
+      const uploadId = crypto.randomUUID().replace(/-/g, '');
+      const total = Math.ceil(ciphertext.length / CHUNK);
+      const { ciphertext: _omit, ...blobMeta } = blob;
+      for (let i = 0; i < total; i++) {
+        setSyncBadge('pending');
+        await api('vault-chunk', { method: 'PUT', body: JSON.stringify({ uploadId, index: i, total, chunk: ciphertext.slice(i * CHUNK, (i + 1) * CHUNK) }) });
+      }
+      return api('vault-commit', { method: 'POST', body: JSON.stringify({ uploadId, total, blobMeta, baseVersion: state.vaultVersion }) });
+    }
     async function saveVault() {
       if (!state.unlocked || !cryptoKey) return false;
       const blob = await encryptPayload(currentPayload(), cryptoKey, state.salt, state.iterations);
       state.pendingSave = true;
       saveCache(blob, true);
       try {
-        const res = await api('vault', {
-          method: 'PUT',
-          body: JSON.stringify({ blob, baseVersion: state.vaultVersion })
-        });
+        const res = await uploadVaultBlob(blob);
         state.vaultVersion = res.version;
         state.pendingSave = false;
         state.offline = false;
@@ -1055,7 +1083,7 @@
       } catch (err) {
         if (err.status === 409) return syncVault(false, true);
         if (err.status === 401) { showToast('Sesión caducada: bloquea y entra de nuevo'); }
-        else showToast('Guardado cifrado en este móvil (pendiente de servidor)');
+        else showToast(`Sin subir: ${err.message || 'error del servidor'}`);
         setSyncBadge('pending');
         return false;
       }
@@ -1064,7 +1092,7 @@
     async function syncVault(manual = false, retrySave = false) {
       if (!state.unlocked || !cryptoKey) return false;
       try {
-        const data = await api('vault');
+        const data = await fetchRemoteVault();
         state.offline = false;
         if (!data.blob) {
           state.vaultVersion = data.version || 0;
@@ -1084,7 +1112,7 @@
           renderTabs(); renderDocuments();
         }
         setSyncBadge('sync');
-        if (manual) showToast('Sincronizado (cifrado)');
+        if (manual) showToast('✓ Sincronizado en todos los aparatos');
         return true;
       } catch (err) {
         setSyncBadge(state.pendingSave ? 'pending' : 'local');
@@ -1231,7 +1259,7 @@
     async function loadVaultData() {
       state.unlocked = true; // permite guardar/fusionar durante la carga
       if (!state.offline) {
-        const data = await api('vault');
+        const data = await fetchRemoteVault();
         state.vaultVersion = data.version || 0;
         const cache = readCache();
         if (data.blob) {
@@ -1505,8 +1533,8 @@
       }).join('');
     }
 
-    function selectMember(m) { state.selectedMember = m; renderTabs(); renderDocuments(); }
-    function selectCategory(c) { state.selectedCategory = c; renderTabs(); renderDocuments(); }
+    function selectMember(m) { state.frontCardId = null; state.selectedMember = m; renderTabs(); renderDocuments(); }
+    function selectCategory(c) { state.frontCardId = null; state.selectedCategory = c; renderTabs(); renderDocuments(); }
 
     function getExpiryStatus(expiryDateStr, category = '') {
       if (!expiryDateStr) return null;
@@ -1534,8 +1562,7 @@
       const banner = document.getElementById('expiryBanner');
       if (expiringDocs.length > 0) {
         banner.classList.remove('hidden');
-        document.getElementById('expiryBannerText').textContent = `${expiringDocs.length} documento(s) caducados o próximos a caducar (9m pasaporte / 6m resto).`;
-        document.getElementById('expiryFilterBtn').textContent = state.expiringOnly ? 'Ver todos' : 'Revisar';
+        document.getElementById('expiryBannerText').textContent = state.expiringOnly ? 'Ver todos' : `${expiringDocs.length} por revisar`;
       } else {
         banner.classList.add('hidden');
         state.expiringOnly = false;
@@ -1567,10 +1594,10 @@
         const catObj = CATEGORIES.find(c => c.id === doc.category) || CATEGORIES[4];
         const expStatus = getExpiryStatus(doc.expiry, doc.category);
         const isSelected = state.selectedPackIds.has(doc.id);
-        const maskClass = state.privacyMode ? 'masked-text' : '';
+        const isFront = state.frontCardId === doc.id;
 
         return `
-          <div onclick="handleCardClick('${validId(doc.id) ? doc.id : ''}')" class="wallet-card cursor-pointer rounded-t-3xl rounded-b-2xl p-4 bg-gradient-to-br ${catObj.gradient} relative overflow-hidden border ${isSelected ? 'ring-4 ring-white border-white z-10' : 'border-white/20'}">
+          <div onclick="handleCardClick('${validId(doc.id) ? doc.id : ''}')" class="wallet-card ${isFront ? 'is-front' : ''} cursor-pointer rounded-t-3xl rounded-b-2xl p-4 bg-gradient-to-br ${catObj.gradient} relative overflow-hidden border ${isSelected ? 'ring-4 ring-white border-white z-10' : 'border-white/20'}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-8 h-8 rounded-xl bg-black/25 flex items-center justify-center text-white text-xs shrink-0">
@@ -1592,8 +1619,9 @@
             <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <p class="text-[10px] text-white/70 uppercase">Identificador</p>
-                <p class="font-mono font-bold text-sm text-white truncate ${maskClass}">${doc.number ? escapeHtml(doc.number) : 'Sin número'}</p>
+                <p class="font-mono font-bold text-sm text-white truncate ">${doc.number ? escapeHtml(doc.number) : 'Sin número'}</p>
               </div>
+              ${isFront && !state.multiShareMode ? '<span class="front-hint text-[10px] font-bold text-white/85 whitespace-nowrap">Toca otra vez para abrir</span>' : ''}
               ${doc.number ? `
                 <button type="button" onclick="event.stopPropagation(); copyText(decodeURIComponent('${encodeURIComponent(doc.number).replace(/'/g, '%27')}'))" class="px-2.5 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 text-white text-xs font-semibold flex items-center gap-1 shrink-0">
                   <i class="fa-regular fa-copy"></i> Copiar
@@ -1605,15 +1633,7 @@
       }).join('');
     }
 
-    function filterExpiringOnly() { state.expiringOnly = !state.expiringOnly; renderDocuments(); }
-    function togglePrivacyMode() {
-      state.privacyMode = !state.privacyMode;
-      const btn = document.getElementById('privacyBtn');
-      btn.innerHTML = state.privacyMode ? '<i class="fa-solid fa-eye-slash"></i><span>Mostrar</span>' : '<i class="fa-solid fa-eye"></i><span>Ocultar</span>';
-      btn.classList.toggle('is-active', state.privacyMode);
-      renderDocuments();
-      showToast(state.privacyMode ? 'Números ocultos' : 'Números visibles');
-    }
+    function filterExpiringOnly() { state.frontCardId = null; state.expiringOnly = !state.expiringOnly; renderDocuments(); }
 
     function toggleMultiShareMode(forceState) {
       state.multiShareMode = typeof forceState === 'boolean' ? forceState : !state.multiShareMode;
@@ -1630,6 +1650,9 @@
         if (state.selectedPackIds.has(id)) state.selectedPackIds.delete(id);
         else state.selectedPackIds.add(id);
         document.getElementById('packCount').textContent = state.selectedPackIds.size;
+        renderDocuments();
+      } else if (state.frontCardId !== id) {
+        state.frontCardId = id;
         renderDocuments();
       } else {
         openViewerModal(id);
