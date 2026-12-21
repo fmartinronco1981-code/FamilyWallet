@@ -1,4 +1,4 @@
-// Family Wallet — API segura (Vercel + MongoDB)
+// Family Wallet v2.2 — API segura + recuperación de documentos antiguos de Mongo
 // Destino: api/wallet.js  (sustituye y borra las rutas antiguas api/wallet/...)
 //
 // Variables de entorno en Vercel (nunca en el código):
@@ -31,12 +31,16 @@ const GEMINI_PROMPT = `Analiza este documento oficial o tarjeta familiar españo
 }`;
 
 let clientPromise = null;
-async function getDb() {
+async function getClient() {
   const uri = process.env.MONGODB_URI || process.env.MONGO_URI || process.env.DATABASE_URL;
   if (!uri) throw Object.assign(new Error('Falta MONGODB_URI en el servidor'), { status: 503 });
   if (!clientPromise) clientPromise = new MongoClient(uri).connect();
-  const client = await clientPromise;
-  return client.db(process.env.MONGODB_DB || 'family_wallet');
+  return clientPromise;
+}
+function currentDbName() { return process.env.MONGODB_DB || 'family_wallet'; }
+async function getDb() {
+  const client = await getClient();
+  return client.db(currentDbName());
 }
 function sessionSecret() {
   const secret = process.env.FAMILY_WALLET_SESSION_SECRET || '';
@@ -140,6 +144,220 @@ function checkMutationHeaders(req, res) {
     } catch (e) { send(res, 403, { error: 'Origen no válido' }); return false; }
   }
   return true;
+}
+
+
+// ===== Recuperación v2.2 de la colección antigua en claro =====
+// Solo con sesión válida. Busca formas conocidas de la versión anterior en
+// las bases/colecciones accesibles con el mismo MONGODB_URI, excluyendo la
+// bóveda cifrada actual. No borra nada al buscar ni al importar: el borrado
+// antiguo es una acción separada que el cliente pide tras verificar.
+const LEGACY_PROTECTED_COLLECTIONS = new Set(['vault', 'login_attempts', 'rate_limits']);
+const LEGACY_SECRET_KEYS = /pin|password|passwd|secret|token|api[-_]?key|gemini|authhash/i;
+
+function legacyText(value, max = 2000) {
+  if (value === null || value === undefined) return '';
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (typeof value === 'object') {
+    if (value.$oid) return String(value.$oid);
+    if (value.$date) return String(value.$date).slice(0, 10);
+    return '';
+  }
+  return String(value).slice(0, max);
+}
+function legacyAttachment(value, fallbackName) {
+  if (!value) return null;
+  let data = '';
+  let name = fallbackName;
+  let isPdf = false;
+  if (typeof value === 'string') {
+    data = value;
+  } else if (typeof value === 'object') {
+    data = value.data || value.dataUrl || value.url || value.base64 || '';
+    name = legacyText(value.name || value.filename || fallbackName, 120) || fallbackName;
+    isPdf = !!(value.isPdf || /pdf/i.test(String(value.mimeType || value.type || name)));
+    if (data && !data.startsWith('data:') && /^[A-Za-z0-9+/=\s]+$/.test(data)) {
+      const mime = value.mimeType || value.type || (isPdf ? 'application/pdf' : 'image/jpeg');
+      data = `data:${mime};base64,${data.replace(/\s/g, '')}`;
+    }
+  }
+  if (!/^data:(application\/pdf|image\/(jpeg|png|webp|gif));base64,[A-Za-z0-9+/=]+$/.test(data)) return null;
+  isPdf = data.startsWith('data:application/pdf');
+  return { isPdf, name: name || (isPdf ? 'documento.pdf' : 'foto.jpg'), data };
+}
+function legacyDocId(doc, sourceKey, index) {
+  const raw = legacyText(doc.id || doc.docId || doc._id, 80);
+  if (/^[A-Za-z0-9_-]{1,80}$/.test(raw)) return raw;
+  const seed = [sourceKey, index, doc.title || doc.name || '', doc.number || doc.docNumber || '', doc.member || doc.owner || ''].join('|');
+  return 'legacy_' + crypto.createHash('sha256').update(seed).digest('hex').slice(0, 32);
+}
+function normalizeLegacyDoc(doc, sourceKey, index) {
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return null;
+  if (doc.blob && doc.authHash) return null; // bóveda cifrada actual, nunca antigua
+  const title = legacyText(doc.title || doc.name || doc.documentName, 120);
+  const member = legacyText(doc.member || doc.owner || doc.person || doc.holder, 60);
+  const category = legacyText(doc.category || doc.type || doc.kind, 60);
+  const number = legacyText(doc.number || doc.docNumber || doc.documentNumber || doc.idNumber, 80);
+  const front = legacyAttachment(doc.front || doc.frontImage || doc.image || doc.photo || doc.file || doc.attachment, 'frente.jpg');
+  const back = legacyAttachment(doc.back || doc.backImage || doc.reverse, 'reverso.jpg');
+  const looksLikeDoc = !!front || !!back || (!!title && !!(member || category || number || doc.expiry || doc.expirationDate));
+  if (!looksLikeDoc) return null;
+  let expiry = legacyText(doc.expiry || doc.expirationDate || doc.validUntil || doc.expiresAt, 30);
+  const dateMatch = expiry.match(/\d{4}-\d{2}-\d{2}/);
+  expiry = dateMatch ? dateMatch[0] : '';
+  const updatedRaw = doc.updatedAt || doc.modifiedAt || doc.createdAt;
+  const updatedAt = typeof updatedRaw === 'number' ? updatedRaw : (Date.parse(updatedRaw || '') || 0);
+  return {
+    id: legacyDocId(doc, sourceKey, index),
+    member: member || 'Papá',
+    category: ['DNI', 'Pasaporte', 'Carnet conducir', 'Salud', 'Otros'].includes(category) ? category : 'Otros',
+    title: title || 'Documento recuperado',
+    number,
+    expiry,
+    phone: legacyText(doc.phone || doc.telephone, 30).replace(/[^0-9+ ]/g, ''),
+    notes: legacyText(doc.notes || doc.note || doc.description, 2000),
+    front,
+    back,
+    updatedAt
+  };
+}
+function collectLegacyValue(value, out, sourceKey, depth = 0) {
+  if (!value || depth > 5) return;
+  if (Array.isArray(value)) {
+    value.forEach((item, i) => collectLegacyValue(item, out, sourceKey, depth + 1));
+    return;
+  }
+  if (typeof value !== 'object') return;
+  if (value.blob && value.authHash) return;
+
+  const docArrays = [value.documents, value.docs, value.items, value.walletDocuments];
+  let foundArray = false;
+  docArrays.forEach(arr => {
+    if (!Array.isArray(arr)) return;
+    foundArray = true;
+    arr.forEach((doc, i) => {
+      const normalized = normalizeLegacyDoc(doc, sourceKey, out.documents.length + i);
+      if (normalized) out.documents.push(normalized);
+    });
+  });
+  const memberArrays = [value.members, value.familyMembers, value.people];
+  memberArrays.forEach(arr => {
+    if (!Array.isArray(arr)) return;
+    arr.forEach(m => {
+      const name = typeof m === 'string' ? m : legacyText(m && (m.name || m.title), 60);
+      if (name && !out.members.includes(name)) out.members.push(name.slice(0, 60));
+    });
+  });
+  [value.deletedIds, value.deleted, value.tombstones].forEach(arr => {
+    if (!Array.isArray(arr)) return;
+    arr.forEach(id => {
+      const clean = legacyText(typeof id === 'object' ? (id.id || id._id) : id, 80);
+      if (/^[A-Za-z0-9_-]{1,80}$/.test(clean) && !out.deletedIds.includes(clean)) out.deletedIds.push(clean);
+    });
+  });
+  if (!foundArray) {
+    const normalized = normalizeLegacyDoc(value, sourceKey, out.documents.length);
+    if (normalized) out.documents.push(normalized);
+  }
+  ['data', 'payload', 'state', 'wallet', 'value', 'config', 'settings'].forEach(key => {
+    if (value[key] && typeof value[key] === 'object' && !LEGACY_SECRET_KEYS.test(key)) {
+      collectLegacyValue(value[key], out, sourceKey, depth + 1);
+    }
+  });
+}
+async function scanLegacyMongo() {
+  const client = await getClient();
+  const forcedDb = process.env.FAMILY_WALLET_LEGACY_DB || '';
+  const forcedCollection = process.env.FAMILY_WALLET_LEGACY_COLLECTION || '';
+  let dbNames = [];
+  if (forcedDb) {
+    dbNames = [forcedDb];
+  } else {
+    try {
+      const listed = await client.db('admin').admin().listDatabases({ nameOnly: true });
+      dbNames = (listed.databases || []).map(d => d.name)
+        .filter(name => !['admin', 'local', 'config'].includes(name))
+        .sort();
+    } catch (e) {
+      dbNames = [currentDbName()];
+    }
+    if (!dbNames.includes(currentDbName())) dbNames.unshift(currentDbName());
+    // Red de seguridad si Atlas no deja listar todas las bases: nombres
+    // habituales y la base que venga en la propia URI (sin exponerla).
+    const uri = process.env.MONGODB_URI || process.env.MONGO_URI || process.env.DATABASE_URL || '';
+    const uriDb = (uri.match(/\.net\/([^?]+)/) || uri.match(/mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/) || [])[1];
+    [uriDb && decodeURIComponent(uriDb), 'familywallet', 'family-wallet', 'test'].forEach(name => {
+      if (name && !dbNames.includes(name)) dbNames.push(name);
+    });
+  }
+
+  const all = { documents: [], members: [], deletedIds: [] };
+  const sources = [];
+  let scannedCollections = 0;
+  let scannedRecords = 0;
+
+  for (const dbName of dbNames.slice(0, 20)) {
+    const database = client.db(dbName);
+    let collections = [];
+    try {
+      collections = forcedCollection
+        ? [{ name: forcedCollection }]
+        : await database.listCollections({}, { nameOnly: true }).toArray();
+    } catch (e) {
+      collections = ['wallets', 'wallet', 'documents', 'documentos', 'family_wallet', 'familia-martin']
+        .map(name => ({ name }));
+    }
+    collections = collections.map(c => c.name).filter(Boolean).sort().slice(0, 100);
+
+    for (const collectionName of collections) {
+      if (collectionName.startsWith('system.')) continue;
+      if (dbName === currentDbName() && LEGACY_PROTECTED_COLLECTIONS.has(collectionName)) continue;
+      scannedCollections += 1;
+      let records = [];
+      try {
+        records = await database.collection(collectionName).find({}).limit(500).toArray();
+      } catch (e) { continue; }
+      scannedRecords += records.length;
+      const found = { documents: [], members: [], deletedIds: [] };
+      const recordIds = [];
+      records.forEach(record => {
+        const beforeDocs = found.documents.length;
+        const beforeMembers = found.members.length;
+        collectLegacyValue(record, found, `${dbName}.${collectionName}`);
+        if (found.documents.length > beforeDocs || found.members.length > beforeMembers) {
+          recordIds.push(record._id);
+        }
+      });
+      if (!found.documents.length && !found.members.length) continue;
+      found.documents.forEach(doc => {
+        const existing = all.documents.findIndex(d => d.id === doc.id);
+        if (existing >= 0) {
+          if ((doc.updatedAt || 0) >= (all.documents[existing].updatedAt || 0)) all.documents[existing] = doc;
+        } else all.documents.push(doc);
+      });
+      found.members.forEach(m => { if (!all.members.includes(m)) all.members.push(m); });
+      found.deletedIds.forEach(id => { if (!all.deletedIds.includes(id)) all.deletedIds.push(id); });
+      sources.push({
+        database: dbName,
+        collection: collectionName,
+        documents: found.documents.length,
+        members: found.members.length,
+        recordIds
+      });
+      if (scannedRecords >= 2000) break;
+    }
+    if (scannedRecords >= 2000) break;
+  }
+  return { ...all, sources, scannedCollections, scannedRecords };
+}
+function legacyObjectIdVariants(id) {
+  const variants = [id];
+  try {
+    const { ObjectId } = require('mongodb');
+    if (typeof id === 'string' && /^[0-9a-fA-F]{24}$/.test(id)) variants.push(new ObjectId(id));
+    if (id && typeof id === 'object' && id.$oid) variants.push(new ObjectId(id.$oid));
+  } catch (e) { /* se intenta con el valor tal cual */ }
+  return variants;
 }
 
 async function handler(req, res) {
@@ -257,6 +475,75 @@ async function handler(req, res) {
         return send(res, 409, { error: 'Otro dispositivo guardó antes' });
       }
       return send(res, 200, { version: doc.version }, { 'Set-Cookie': sessionCookie(signSession(newSessionVersion), SESSION_MAX_AGE) });
+    }
+
+
+    if (action === 'legacy-preview' && req.method === 'POST') {
+      const config = await requireAuth(req, res, db);
+      if (!config) return;
+      const legacy = await scanLegacyMongo();
+      return send(res, 200, {
+        documents: legacy.documents.length,
+        members: legacy.members.length,
+        sources: legacy.sources.map(s => ({
+          database: s.database, collection: s.collection,
+          documents: s.documents, members: s.members
+        })),
+        scannedCollections: legacy.scannedCollections,
+        scannedRecords: legacy.scannedRecords
+      }, { 'Set-Cookie': renewedSessionCookie(config) });
+    }
+
+    if (action === 'legacy-import' && req.method === 'POST') {
+      const config = await requireAuth(req, res, db);
+      if (!config) return;
+      const legacy = await scanLegacyMongo();
+      const offset = Math.max(0, Number(body.offset) || 0);
+      const batch = [];
+      let approxBytes = 0;
+      for (let i = offset; i < legacy.documents.length && batch.length < 20; i += 1) {
+        const size = JSON.stringify(legacy.documents[i]).length;
+        if (batch.length && approxBytes + size > 2500000) break;
+        batch.push(legacy.documents[i]);
+        approxBytes += size;
+      }
+      const nextOffset = offset + batch.length;
+      return send(res, 200, {
+        documents: batch,
+        members: offset === 0 ? legacy.members : [],
+        deletedIds: offset === 0 ? legacy.deletedIds : [],
+        total: legacy.documents.length,
+        nextOffset,
+        done: nextOffset >= legacy.documents.length,
+        sources: legacy.sources
+      }, { 'Set-Cookie': renewedSessionCookie(config) });
+    }
+
+    if (action === 'legacy-delete' && req.method === 'POST') {
+      const config = await requireAuth(req, res, db);
+      if (!config) return;
+      if (body.confirm !== 'BORRAR_ANTIGUOS') {
+        return send(res, 400, { error: 'Falta la confirmación de borrado' });
+      }
+      if (!Array.isArray(body.sources) || !body.sources.length || body.sources.length > 50) {
+        return send(res, 400, { error: 'Fuentes antiguas no válidas' });
+      }
+      const client = await getClient();
+      let deleted = 0;
+      for (const source of body.sources) {
+        const dbName = String(source.database || '');
+        const collectionName = String(source.collection || '');
+        if (!/^[A-Za-z0-9_.-]{1,80}$/.test(dbName) || !/^[A-Za-z0-9_.-]{1,120}$/.test(collectionName)) continue;
+        if (['admin', 'local', 'config'].includes(dbName) || collectionName.startsWith('system.')) continue;
+        if (dbName === currentDbName() && LEGACY_PROTECTED_COLLECTIONS.has(collectionName)) continue;
+        const ids = Array.isArray(source.recordIds) ? source.recordIds.slice(0, 500) : [];
+        if (!ids.length) continue;
+        const variants = ids.flatMap(legacyObjectIdVariants);
+        const result = await client.db(dbName).collection(collectionName)
+          .deleteMany({ _id: { $in: variants } });
+        deleted += result.deletedCount || 0;
+      }
+      return send(res, 200, { deleted }, { 'Set-Cookie': renewedSessionCookie(config) });
     }
 
     if (action === 'gemini' && req.method === 'POST') {
