@@ -17,6 +17,8 @@ const { MongoClient } = require('mongodb');
 const SESSION_COOKIE = 'fw_session';
 const SESSION_MAX_AGE = 90 * 24 * 60 * 60; // 90 días por aparato recordado; se renueva al usar la bóveda
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
+const MAX_VAULT_BYTES = 24 * 1024 * 1024;
+const MAX_CHUNKS = 64;
 const LOGIN_MAX_FAILS = 5;
 const LOGIN_LOCK_MS = 15 * 60 * 1000;
 const GEMINI_DAILY_LIMIT = 30;
@@ -87,7 +89,7 @@ function validBlob(blob, expectedSalt, expectedIterations) {
   if (!b64Bytes(blob.salt, 16, 32)) return false;
   if (!b64Bytes(blob.iv, 12, 12)) return false;
   if (!Number.isInteger(blob.iterations) || blob.iterations < 100000 || blob.iterations > 2000000) return false;
-  return !!b64Bytes(blob.ciphertext, 16, MAX_BODY_BYTES);
+  return !!b64Bytes(blob.ciphertext, 16, MAX_VAULT_BYTES);
 }
 function signSession(sessionVersion) {
   const payload = Buffer.from(JSON.stringify({ sv: sessionVersion, exp: Date.now() + SESSION_MAX_AGE * 1000 })).toString('base64url');
@@ -426,10 +428,72 @@ async function handler(req, res) {
       return send(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie('', 0) });
     }
 
+
+    if (action === 'vault-chunk' && req.method === 'GET') {
+      const config = await requireAuth(req, res, db);
+      if (!config) return;
+      const index = Number(url.searchParams.get('index'));
+      if (!config.chunkUploadId || !Number.isInteger(index) || index < 0 || index >= config.chunkTotal) {
+        return send(res, 404, { error: 'Parte de la bóveda no encontrada' });
+      }
+      const part = await db.collection('vault_chunks').findOne({ _id: `${config.chunkUploadId}:${index}` });
+      if (!part) return send(res, 404, { error: 'Parte de la bóveda no encontrada' });
+      return send(res, 200, { index, chunk: part.chunk }, { 'Set-Cookie': renewedSessionCookie(config) });
+    }
+
+    if (action === 'vault-chunk' && req.method === 'PUT') {
+      const config = await requireAuth(req, res, db);
+      if (!config) return;
+      const { uploadId, index, total, chunk } = body;
+      if (!/^[0-9a-f]{32}$/.test(uploadId || '') || !Number.isInteger(index) || !Number.isInteger(total) ||
+          total < 1 || total > MAX_CHUNKS || index < 0 || index >= total ||
+          typeof chunk !== 'string' || chunk.length > 800000 || !/^[A-Za-z0-9+/=]+$/.test(chunk)) {
+        return send(res, 400, { error: 'Parte de la bóveda no válida' });
+      }
+      await db.collection('vault_chunks').updateOne(
+        { _id: `${uploadId}:${index}` },
+        { $set: { uploadId, index, total, chunk, sessionVersion: config.sessionVersion, createdAt: new Date() } },
+        { upsert: true }
+      );
+      return send(res, 200, { ok: true, index });
+    }
+
+    if (action === 'vault-commit' && req.method === 'POST') {
+      const config = await requireAuth(req, res, db);
+      if (!config) return;
+      const { uploadId, total, blobMeta, baseVersion } = body;
+      if (!/^[0-9a-f]{32}$/.test(uploadId || '') || !Number.isInteger(total) || total < 1 || total > MAX_CHUNKS ||
+          !Number.isInteger(baseVersion) || !blobMeta || typeof blobMeta !== 'object') {
+        return send(res, 400, { error: 'Datos de la bóveda no válidos' });
+      }
+      const parts = await db.collection('vault_chunks').find({ uploadId }).sort({ index: 1 }).toArray();
+      if (parts.length !== total || parts.some((part, i) => part.index !== i || part.total !== total)) {
+        return send(res, 409, { error: 'Faltan partes de la bóveda; vuelve a sincronizar' });
+      }
+      const blob = { ...blobMeta, ciphertext: parts.map(part => part.chunk).join('') };
+      if (!validBlob(blob, config.salt, config.iterations)) {
+        return send(res, 400, { error: 'Datos cifrados no válidos' });
+      }
+      const oldUploadId = config.chunkUploadId || null;
+      const updated = await vault.findOneAndUpdate(
+        { _id: 'main', version: baseVersion },
+        { $set: { blob: null, blobMeta, chunkUploadId: uploadId, chunkTotal: total, updatedAt: new Date() }, $inc: { version: 1 } },
+        { returnDocument: 'after' }
+      );
+      const doc = updated && (updated.value || updated);
+      if (!doc || doc.version !== baseVersion + 1) {
+        return send(res, 409, { error: 'Otro dispositivo guardó antes' });
+      }
+      if (oldUploadId && oldUploadId !== uploadId) {
+        await db.collection('vault_chunks').deleteMany({ uploadId: oldUploadId });
+      }
+      return send(res, 200, { version: doc.version }, { 'Set-Cookie': renewedSessionCookie(config) });
+    }
+
     if (action === 'vault' && req.method === 'GET') {
       const config = await requireAuth(req, res, db);
       if (!config) return;
-      return send(res, 200, { blob: config.blob || null, version: config.version }, { 'Set-Cookie': renewedSessionCookie(config) });
+      return send(res, 200, config.chunkUploadId ? { blob: null, chunked: true, chunks: config.chunkTotal, blobMeta: config.blobMeta, version: config.version } : { blob: config.blob || null, version: config.version }, { 'Set-Cookie': renewedSessionCookie(config) });
     }
 
     if (action === 'vault' && req.method === 'PUT') {
@@ -441,7 +505,7 @@ async function handler(req, res) {
       if (!Number.isInteger(body.baseVersion)) return send(res, 400, { error: 'Versión no válida' });
       const updated = await vault.findOneAndUpdate(
         { _id: 'main', version: body.baseVersion },
-        { $set: { blob: body.blob, updatedAt: new Date() }, $inc: { version: 1 } },
+        { $set: { blob: body.blob, blobMeta: null, chunkUploadId: null, chunkTotal: 0, updatedAt: new Date() }, $inc: { version: 1 } },
         { returnDocument: 'after' }
       );
       const doc = updated && (updated.value || updated);
@@ -464,7 +528,7 @@ async function handler(req, res) {
         {
           $set: {
             salt: body.salt, iterations: body.iterations, authHash: body.authHash,
-            blob: body.blob, sessionVersion: newSessionVersion, updatedAt: new Date()
+            blob: body.blob, blobMeta: null, chunkUploadId: null, chunkTotal: 0, sessionVersion: newSessionVersion, updatedAt: new Date()
           },
           $inc: { version: 1 }
         },
