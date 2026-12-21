@@ -369,6 +369,38 @@
 .sm\:w\-auto{width:auto}
 }
 @keyframes fwspin{to{transform:rotate(360deg)}}
+
+    /* v2.2.1: botones con relieve, etiquetas claras, poco scroll */
+    :root{--fw-header-h:200px}
+    #mainHeader{padding:7px 12px 9px;background:linear-gradient(180deg,#16213d,#0f172a);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+    .fw-brand-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;min-width:0}
+    .fw-brand-icon{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#fff;background:linear-gradient(180deg,#818cf8,#4f46e5 55%,#0891b2);border:1px solid rgba(199,210,254,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 #1e1b4b,0 7px 12px rgba(0,0,0,.35);font-size:15px}
+    .fw-brand-title{font-size:16px;font-weight:800;line-height:1.05;color:#fff;white-space:nowrap}
+    .fw-brand-sub{display:flex;align-items:center;gap:5px;margin-top:2px;font-size:10.5px;color:#94a3b8;white-space:nowrap}
+    #syncBadge{padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;line-height:1.5;border:1px solid rgba(148,163,184,.4);background:linear-gradient(180deg,#334155,#1e293b);color:#cbd5e1;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 #0b1220}
+    #syncBadge[data-mode="sync"]{color:#6ee7b7;border-color:rgba(52,211,153,.55)}
+    #syncBadge[data-mode="pending"]{color:#fcd34d;border-color:rgba(245,158,11,.65)}
+    #syncBadge[data-mode="local"]{color:#fda4af;border-color:rgba(244,63,94,.55)}
+    .fw-actions{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:6px}
+    .fw-action-btn,.fw-filter-btn{color:#e2e8f0;background:linear-gradient(180deg,#3b4a67,#22304d 55%,#1e293b);border:1px solid rgba(148,163,184,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 3px rgba(0,0,0,.28),0 3px 0 #0b1220,0 6px 10px rgba(0,0,0,.32);transition:transform .08s ease,box-shadow .08s ease,background .15s ease}
+    .fw-action-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:38px;padding:4px 1px;border-radius:12px;font-size:9.5px;font-weight:800;line-height:1.05;white-space:nowrap}
+    .fw-action-btn i{font-size:14px;line-height:1}
+    .fw-action-btn:active,.fw-filter-btn:active{transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.4),0 1px 0 #0b1220}
+    .fw-action-btn.is-active{background:linear-gradient(180deg,#22d3ee,#0891b2);color:#082f49;border-color:#a5f3fc}
+    .fw-member-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:5px;margin-bottom:5px}
+    .fw-category-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+    .fw-filter-btn{display:flex;align-items:center;justify-content:center;gap:5px;min-height:29px;padding:4px 5px;border-radius:11px;font-size:11.5px;font-weight:800;line-height:1.05;white-space:nowrap;min-width:0}
+    .fw-filter-btn i{font-size:12px;flex:0 0 auto}
+    .fw-member-btn.is-active{background:linear-gradient(180deg,#818cf8,#4f46e5 60%,#4338ca);color:#fff;border-color:#c7d2fe;box-shadow:inset 0 2px 6px rgba(30,27,75,.55),inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 #1e1b4b}
+    .fw-cat-btn.is-active{background:linear-gradient(180deg,#22d3ee,#0891b2 60%,#0e7490);color:#fff;border-color:#a5f3fc;box-shadow:inset 0 2px 6px rgba(8,47,73,.5),inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 #164e63}
+    .fw-main{padding-top:calc(var(--fw-header-h) + 10px)}
+    .fw-packbar{top:var(--fw-header-h)}
+    @media (min-width:640px){
+      :root{--fw-header-h:166px}
+      .fw-category-tabs{grid-template-columns:repeat(6,1fr)}
+      .fw-action-btn{font-size:10.5px}
+      .fw-filter-btn{font-size:12px}
+    }
   </style>
 </head>
 <body class="min-h-screen pb-32">
@@ -410,67 +442,38 @@
     </form>
 
     <p id="loginError" class="text-xs text-rose-400 mt-4 text-center max-w-xs"></p>
-    <p class="text-[10px] text-slate-500 mt-6">Family Wallet v2.2 segura · recuperación Mongo</p>
+    <p class="text-[10px] text-slate-500 mt-6">Family Wallet v2.2.1 segura · botones con relieve</p>
   </div>
 
-  <!-- CABECERA FIJA ARRIBA HASTA CATEGORÍAS -->
-  <header id="mainHeader" class="fixed top-0 left-0 right-0 z-40 bg-slate-900 border-b border-slate-800 px-3 sm:px-4 pt-2.5 pb-2.5 shadow-lg">
+  <!-- CABECERA FIJA: marca, acciones etiquetadas, miembros y categorías en dos filas -->
+  <header id="mainHeader" class="fixed top-0 left-0 right-0 z-40 bg-slate-900 border-b border-slate-800">
     <div class="max-w-2xl mx-auto min-w-0">
-      <div class="flex items-center justify-between gap-1.5 mb-2 min-w-0">
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow shrink-0">
-            <i class="fa-solid fa-wallet text-white text-xs sm:text-sm"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <h1 class="font-bold text-sm sm:text-base leading-tight text-white truncate">Wallet</h1>
-              <span id="syncBadge" class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sync
-              </span>
-            </div>
-            <p id="docCounter" class="text-[10px] sm:text-[11px] text-slate-400 truncate">0 docs</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1 shrink-0">
-          <button onclick="syncVault(true)" title="Sincronizar bóveda cifrada" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-            <i class="fa-solid fa-arrows-rotate text-xs"></i>
-          </button>
-          <button onclick="togglePrivacyMode()" id="privacyBtn" title="Ocultar/Mostrar datos" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-            <i class="fa-solid fa-eye text-xs"></i>
-          </button>
-          <button onclick="toggleMultiShareMode()" id="packBtn" title="Seleccionar varios para compartir" class="w-8 h-8 sm:w-auto sm:px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium flex items-center justify-center gap-1 transition">
-            <i class="fa-solid fa-share-nodes text-cyan-400 text-xs"></i>
-            <span class="hidden sm:inline">Pack</span>
-          </button>
-          <button onclick="openSettingsModal()" title="Ajustes" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-            <i class="fa-solid fa-gear text-xs"></i>
-          </button>
-          <button onclick="lockApp()" title="Bloquear" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 flex items-center justify-center transition">
-            <i class="fa-solid fa-lock text-xs"></i>
-          </button>
+      <div class="fw-brand-row">
+        <div class="fw-brand-icon"><i class="fa-solid fa-wallet"></i></div>
+        <div class="min-w-0">
+          <h1 class="fw-brand-title">Family Wallet</h1>
+          <p class="fw-brand-sub"><span id="docCounter">0 docs</span><span aria-hidden="true">·</span><button type="button" id="syncBadge" data-mode="local" onclick="syncVault(true)" title="Estado de guardado. Toca para sincronizar ahora">comprobando…</button></p>
         </div>
       </div>
 
-      <!-- BUSCADOR -->
-      <div class="relative mb-2">
-        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-        <input id="searchInput" type="text" oninput="renderDocuments()" placeholder="Buscar DNI, pasaporte, SIP, póliza, nota..." class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-8 pr-8 py-1.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" />
-        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
-          <i class="fa-solid fa-circle-xmark"></i>
-        </button>
+      <div class="fw-actions">
+        <button type="button" onclick="syncVault(true)" title="Sincronizar la bóveda cifrada con el servidor" class="fw-action-btn"><i class="fa-solid fa-arrows-rotate"></i><span>Sincronizar</span></button>
+        <button type="button" onclick="togglePrivacyMode()" id="privacyBtn" title="Ocultar o mostrar los números" class="fw-action-btn"><i class="fa-solid fa-eye"></i><span>Ocultar</span></button>
+        <button type="button" onclick="toggleMultiShareMode()" id="packBtn" title="Seleccionar varios documentos para compartir" class="fw-action-btn"><i class="fa-solid fa-share-nodes"></i><span>Compartir</span></button>
+        <button type="button" onclick="openSettingsModal()" title="Ajustes" class="fw-action-btn"><i class="fa-solid fa-gear"></i><span>Ajustes</span></button>
+        <button type="button" onclick="lockApp()" title="Bloquear la aplicación" class="fw-action-btn"><i class="fa-solid fa-lock"></i><span>Bloquear</span></button>
       </div>
 
-      <!-- FILTRO MIEMBROS -->
-      <div id="memberTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" style="touch-action: pan-x pan-y;"></div>
+      <!-- FILTRO MIEMBROS: una fila -->
+      <div id="memberTabs" class="fw-member-tabs"></div>
 
-      <!-- FILTRO CATEGORÍAS -->
-      <div id="categoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1" style="touch-action: pan-x pan-y;"></div>
+      <!-- FILTRO CATEGORÍAS: dos filas de tres en móvil, una de seis en tablet -->
+      <div id="categoryTabs" class="fw-category-tabs"></div>
     </div>
   </header>
 
   <!-- BARRA MODO PACK COMPARTIR -->
-  <div id="packBar" class="hidden fixed top-44 left-0 right-0 z-30 bg-indigo-600 text-white px-4 py-2.5 shadow-lg">
+  <div id="packBar" class="hidden fixed left-0 right-0 z-30 fw-packbar bg-indigo-600 text-white px-4 py-2.5 shadow-lg">
     <div class="max-w-2xl mx-auto flex items-center justify-between">
       <div class="text-xs font-medium">
         <span id="packCount" class="font-bold text-sm">0</span> seleccionados para compartir
@@ -487,7 +490,7 @@
   </div>
 
   <!-- LISTADO DE TARJETAS WALLET -->
-  <main id="walletMain" class="max-w-2xl mx-auto px-3 sm:px-4 pt-44 pb-10" style="touch-action: pan-y;">
+  <main id="walletMain" class="max-w-2xl mx-auto px-3 sm:px-4 pb-10 fw-main" style="touch-action: pan-y;">
     <div id="expiryBanner" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <i class="fa-solid fa-triangle-exclamation text-amber-400 text-base"></i>
@@ -509,7 +512,7 @@
     </div>
   </main>
 
-  <p class="text-center text-[10px] text-slate-500 pb-4">Family Wallet v2.2 segura · recuperación Mongo</p>
+  <p class="text-center text-[10px] text-slate-500 pb-4">Family Wallet v2.2.1 segura · botones con relieve</p>
 
   <!-- BOTÓN FLOTANTE AÑADIR -->
   <button onclick="openEditorModal()" class="fixed bottom-6 right-5 z-30 w-14 h-14 rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-xl shadow-indigo-500/30 flex items-center justify-center text-2xl active:scale-95 transition">
@@ -777,7 +780,7 @@
         <button type="button" onclick="saveSettings()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-bold text-sm shadow-lg">
           Guardar miembros
         </button>
-        <p class="text-[10px] text-slate-500 text-center">Family Wallet v2.2 segura · recuperación Mongo</p>
+        <p class="text-[10px] text-slate-500 text-center">Family Wallet v2.2.1 segura · botones con relieve</p>
       </div>
     </div>
   </div>
@@ -794,7 +797,7 @@
       { id: 'Salud', label: 'Salud', icon: 'fa-heart-pulse', gradient: 'from-emerald-600 to-teal-700' },
       { id: 'Otros', label: 'Otros', icon: 'fa-folder-closed', gradient: 'from-amber-600 to-orange-700' }
     ];
-    // ===== Seguridad v2.2: sesión larga + recuperación Mongo antigua =====
+    // ===== Seguridad v2.2.1: sesión larga + recuperación Mongo + botones con relieve =====
     // La frase familiar nunca se guarda ni se envía. En el móvil se derivan dos
     // claves distintas: una solo para entrar en el servidor y otra AES-GCM para
     // cifrar. El servidor y MongoDB solo ven texto cifrado.
@@ -803,7 +806,7 @@
     // login). Así reabre sin frase en ese aparato; un aparato nuevo sí la pide.
     // Quien tenga ese aparato desbloqueado puede abrir la bóveda: es el precio
     // de no meter la frase cada vez. "Olvidar este aparato" borra esa clave.
-    const APP_VERSION = '2.1 segura · sesión larga';
+    const APP_VERSION = '2.2.1 segura · botones con relieve';
     const PBKDF2_ITERATIONS = 600000;
     const CACHE_KEY = 'fw_vault_cache_v2';
     const PARAMS_KEY = 'fw_auth_params_v2';
@@ -961,9 +964,12 @@
     function setSyncBadge(mode) {
       const badge = document.getElementById('syncBadge');
       if (!badge) return;
-      const dot = mode === 'sync' ? 'bg-emerald-400' : 'bg-amber-400';
-      const label = mode === 'sync' ? 'Cifrado' : (mode === 'pending' ? 'Pendiente' : 'Local cifrado');
-      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot}"></span> ${label}`;
+      // Claro para Fran: guardado = ya está en el servidor cifrado;
+      // sin subir = guardado solo en este aparato, falta subirlo;
+      // solo móvil = sin conexión con el servidor. Tocar sincroniza.
+      const label = mode === 'sync' ? '✓ guardado' : (mode === 'pending' ? '⏳ sin subir · tocar' : '📴 solo móvil · tocar');
+      badge.dataset.mode = mode;
+      badge.textContent = label;
     }
     function saveCache(blob, pending) {
       try {
@@ -1488,16 +1494,14 @@
         const dotHtml = dotColor
           ? `<span class="w-2 h-2 rounded-full ${dotColor} shrink-0 shadow-sm"></span>`
           : '';
-        return `<button onclick="selectMember(decodeURIComponent('${encodeURIComponent(m).replace(/'/g, '%27')}'))" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition ${active ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(m)}${dotHtml}</button>`;
+        return `<button type="button" onclick="selectMember(decodeURIComponent('${encodeURIComponent(m).replace(/'/g, '%27')}'))" class="fw-filter-btn fw-member-btn ${active ? 'is-active' : ''}" aria-pressed="${active}">${escapeHtml(m)}${dotHtml}</button>`;
       }).join('');
 
       const catContainer = document.getElementById('categoryTabs');
       const allCats = [{ id: 'Todas', label: 'Todas', icon: 'fa-layer-group' }, ...CATEGORIES];
       catContainer.innerHTML = allCats.map(c => {
         const active = state.selectedCategory === c.id;
-        return `<button onclick="selectCategory('${c.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition ${active ? 'bg-slate-700 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-slate-200'}">
-          <i class="fa-solid ${c.icon}"></i> ${c.label}
-        </button>`;
+        return `<button type="button" onclick="selectCategory('${c.id}')" class="fw-filter-btn fw-cat-btn ${active ? 'is-active' : ''}" aria-pressed="${active}"><i class="fa-solid ${c.icon}"></i><span>${c.label}</span></button>`;
       }).join('');
     }
 
@@ -1522,8 +1526,6 @@
     }
 
     function renderDocuments() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
 
       const expiringDocs = state.documents.filter(d => {
         const st = getExpiryStatus(d.expiry, d.category);
@@ -1545,10 +1547,6 @@
         if (state.expiringOnly) {
           const st = getExpiryStatus(doc.expiry, doc.category);
           if (!st || st.level === 'ok') return false;
-        }
-        if (q) {
-          const haystack = `${doc.title} ${doc.member} ${doc.category} ${doc.number || ''} ${doc.notes || ''}`.toLowerCase();
-          if (!haystack.includes(q)) return false;
         }
         return true;
       });
@@ -1607,12 +1605,12 @@
       }).join('');
     }
 
-    function clearSearch() { document.getElementById('searchInput').value = ''; renderDocuments(); }
     function filterExpiringOnly() { state.expiringOnly = !state.expiringOnly; renderDocuments(); }
     function togglePrivacyMode() {
       state.privacyMode = !state.privacyMode;
       const btn = document.getElementById('privacyBtn');
-      btn.innerHTML = state.privacyMode ? '<i class="fa-solid fa-eye-slash text-amber-400 text-xs"></i>' : '<i class="fa-solid fa-eye text-xs"></i>';
+      btn.innerHTML = state.privacyMode ? '<i class="fa-solid fa-eye-slash"></i><span>Mostrar</span>' : '<i class="fa-solid fa-eye"></i><span>Ocultar</span>';
+      btn.classList.toggle('is-active', state.privacyMode);
       renderDocuments();
       showToast(state.privacyMode ? 'Números ocultos' : 'Números visibles');
     }
@@ -1621,6 +1619,8 @@
       state.multiShareMode = typeof forceState === 'boolean' ? forceState : !state.multiShareMode;
       state.selectedPackIds.clear();
       document.getElementById('packBar').classList.toggle('hidden', !state.multiShareMode);
+      const packBtn = document.getElementById('packBtn');
+      if (packBtn) packBtn.classList.toggle('is-active', state.multiShareMode);
       document.getElementById('packCount').textContent = '0';
       renderDocuments();
     }
